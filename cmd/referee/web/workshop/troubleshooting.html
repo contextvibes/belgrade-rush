@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>When it goes wrong</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="help">
+<main class="main" id="main"><div class="content">
+<h1>When it goes wrong</h1>
+<p class="lede">The errors you are most likely to meet today, with what they mean. Each step also lists its own.
+  Below the errors: <a href="#faq">questions people ask</a>.</p>
+<div class="table"><table>
+  <tr><th>You see</th><th>It means</th><th>Do this</th></tr>
+  <tr><td><code>403</code> on register</td><td>Wrong or missing join code</td><td>Read it again at the foot of the big screen</td></tr>
+  <tr><td><code>400</code> on register</td><td>The name is not one the dispatch offered</td><td>Ask for one at <code>/name</code> and register with that</td></tr>
+  <tr><td><code>409</code> on register</td><td>The name exists</td><td>Send your <code>token</code>, or ask for another name at <code>/name</code></td></tr>
+  <tr><td>Missed turns</td><td>Answers arrive after 800 ms, or are not a <code>200</code> with JSON</td><td>Use a nearer region. More CPU or fewer taxis does not help a car that only calculates. A missed turn costs about a second, and no points. All of them missed since you made your car <a href="05-tune.html#private">private</a>: wait for the grant, or go back</td></tr>
+  <tr><td>Silent</td><td>The dispatch cannot reach your service</td><td>Check the address, and that it allows unauthenticated calls. A private car: check the dispatch's <a href="05-tune.html#private"><code>roles/run.invoker</code> grant</a></td></tr>
+  <tr><td>A cost of <code>180</code> on the big screen</td><td>The dispatch cannot read your service, or you run at the ceiling</td><td>Run step 3's <code>CAR_URL</code> and grant commands again, then register with your <code>token</code></td></tr>
+  <tr><td>"API not enabled"</td><td>A service is switched off in your project</td><td>Run step 2's enable command again</td></tr>
+  <tr><td>"Billing is disabled"</td><td>The project has no credit linked</td><td>Link the billing account that holds your credit</td></tr>
+</table></div>
+<p>To see what the dispatch sees of your car, type its name under <a href="#car">Is my car answering?</a> on this page.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<details class="fix"><summary>My credit has not come yet. Do I wait?</summary><div>
+  <p>Do not sit and wait. The credit can take up to five minutes to show, so <a href="02-setup.html">make your project</a> meanwhile. Still nothing after that? <a href="01-credit.html#hosted">Take a hosted taxi</a>, so you are in the game. You can go on with your own car once the credit shows.</p></div></details>
+<details class="fix"><summary>I cannot claim the credit, or I do not want to. Can I still play?</summary><div>
+  <p>Yes. <a href="01-credit.html#hosted">Take a hosted taxi</a>: it needs no Google account and no credit. Anyone may, at any time.</p></div></details>
+<details class="fix"><summary>Which billing account is the credit?</summary><div>
+  <p>On the claim page, press <b>Open Billing Account</b>: it opens the right one. Compare its name with the list in your terminal. Not sure, or not in the list? Press Enter. Nothing is linked then, and you can run the block again. An account of your own is billed to your own card.</p></div></details>
+<details class="fix"><summary>Does a hosted taxi count on the big screen?</summary><div>
+  <p>It drives on the same map. It is not ranked with the cars on Cloud Run, because it pays no running cost. The big screen lists hosted taxis apart, under the ranking, as many as fit. Your phone shows your place among the hosted taxis. See <a href="day-board.html#hosted">hosted taxis</a>.</p></div></details>
+<details class="fix"><summary>I only have a phone, or my work laptop blocks Cloud Shell</summary><div>
+  <p>Take a hosted taxi on your phone: scan the QR code, or open <a href="../join">the join page</a> and type the join code. The deploy in this guide needs a laptop; a hosted taxi needs only a phone.</p></div></details>
+<details class="fix"><summary>I cannot read the big screen</summary><div>
+  <p>Ask the host to read out the join code. To see your own car's score, fares and answer time, type its name under <a href="#car">Is my car answering?</a> on this page.</p></div></details>
+<details class="fix"><summary>I opened a new Cloud Shell tab, and my commands fail</summary><div>
+  <p>A new tab forgets your project, your region and <code>$CAR_URL</code>. First <a href="02-setup.html#have-project">set your project and region again</a>. Then run the <code>CAR_URL=…</code> block of <a href="03-deploy.html">Deploy the stock car</a> again, in the same tab.</p></div></details>
+<details class="fix"><summary>What does my car cost?</summary><div>
+  <p>In the game, points: the stock car pays 25 a minute in <code>europe-west4</code>. <a href="05-tune.html">Trade cheap, fast and good</a> has the prices. In Google Cloud, your project is paid from the billing account you linked. Delete your service when you are done.</p></div></details>
+<details class="fix"><summary>What can the dispatch see or do in my project?</summary><div>
+  <p>It can read the settings of your one taxi service, through <code>roles/run.viewer</code>, and nothing else in your project. If you make your car <a href="05-tune.html#private">private</a>, you also let it call that service. It uses a <a class="term" href="glossary.html#service-account">service account</a>, whose address is in the commands.</p></div></details>
+<details class="fix"><summary>Does Gemini drive my taxi?</summary><div>
+  <p>No. <a href="06-ai.html">Asking Gemini</a> is optional: it gives you advice or code, and you decide what to use. Your event credit cannot be applied to AI Studio, so use its free tier.</p></div></details>
+<details class="fix"><summary>Can I write my car in Python, or another language?</summary><div>
+  <p>Yes, any language. It must answer <code>POST /move</code> with JSON within 800 ms. <a href="own-car.html">Write your own car</a> has the request and the answers, and <a href="06-ai.html">Ask Gemini for advice</a> has a prompt that writes a first version.</p></div></details>
+<details class="fix"><summary>Can I go on after the session?</summary><div>
+  <p>Yes, every step is written out on these pages. <span data-if="gameEnds">The game and this guide stop at <span data-fill="gameEnds">the time your host gives</span>. Copy what you want to keep.</span> The claim page says when your credit ends.</p></div></details>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

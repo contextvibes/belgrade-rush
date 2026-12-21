@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>How the day is scored</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="day">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>How the day is scored</h1>
+<p class="lede"><span data-unless="window">The big screen ranks every car on Cloud Run by its total score: the fares it earned, minus what it costs to run.</span>
+  <span data-if="window">Each taxi has a total score: the fares it earned, minus what it costs to run. The big screen ranks the cars on Cloud Run by the points of the last <span data-fill="window">few</span> minutes.</span>
+  <a href="#hosted">Hosted taxis</a> have a list of their own.</p>
+<ul>
+  <li>One board keeps the score for everyone, whichever start you came to.</li>
+  <li data-if="window">Points older than <span data-fill="window">a few</span> minutes drop off the board. They stay in your total, in small type under your taxi's name.</li>
+  <li data-if="window">Join late and you can still catch up: after <span data-fill="window">a few</span> minutes in the game you are ranked on the same minutes as everyone.</li>
+  <li data-if="window">Points you lose count too. A car that loses more than it earns in those minutes shows a minus.</li>
+  <li>Each passenger you deliver adds a fare. A longer drive pays more.</li>
+  <li>A car on Cloud Run pays its running cost every minute, for its vCPU, memory, instances and region. <a href="05-tune.html">Step 5</a> has the prices. Your total score never goes below zero.</li>
+  <li>Above the ceiling your fares add nothing, and you still pay. You earn again once the dispatch sees a smaller car.</li>
+  <li>A car that is not on Cloud Run pays as if it were at the ceiling: 180 points a minute in <code>europe-west4</code>. One address gets one taxi.</li>
+  <li>A <a href="05-tune.html#private">private car</a> on Cloud Run earns 1.5 times each fare, once the dispatch has proven it.</li>
+  <li data-if="speed">A fast answer earns more: each fare is also multiplied by <span data-fill="speed">a speed factor</span>. That factor never goes below <span data-fill="speedFloor">a floor</span>.</li>
+  <li>A <a class="term" href="glossary.html#missed-turn">missed turn</a> costs about a second of waiting, and no points.</li>
+  <li>Your credit is real. Look at what is left before you scale up.</li>
+</ul>
+
+<h2 id="screen">What the big screen shows</h2>
+<p>The board lists the top of the ranking of the cars on Cloud Run, as many as fit on the screen. Under it are the hosted taxis, each with the colour of its dot on the map: as many as fit while few cars are on Cloud Run, and a short list of the first hosted taxis once the ranking is long. A new hosted taxi shows its name beside its dot for a few seconds, so you can find yours. Beside a name, in a column or on the map:</p>
+<div class="table"><table>
+<thead><tr><th>On the screen</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><span class="mark" role="img" aria-label="A lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.75 0h3.5V5a1.75 1.75 0 0 0-3.5 0z"/></svg></span></td><td>Proven private: a Cloud Run car only the dispatch may call. Each fare counts 1.5 times.</td></tr>
+<tr><td><span class="mark" role="img" aria-label="A leaf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5C7 1.5 2.5 5 2.5 10c0 1.3.3 2.4.9 3.3L1.5 15.2l.8.8 1.9-1.9c.9.6 2 .9 3.3.9 5 0 7-5.5 7-13.5zM5 12.2C6.5 9 8.6 6.8 11.5 5c-2.2 2-3.9 4.3-5.4 7.6z"/></svg></span></td><td>Low CO2: a car in a region Google marks low carbon. A mark only; no points.</td></tr>
+<tr><td><span class="mark over" role="img" aria-label="A circle with a bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM4 7h8v2H4z"/></svg></span></td><td>Over the ceiling: the car keeps paying its cost and earns no fares until it is back under.</td></tr>
+<tr><td><span class="mark noread" role="img" aria-label="An eye struck through"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.3 2.7 2.7 1.3l12 12-1.4 1.4-2.2-2.2A7.6 7.6 0 0 1 8 13c-4 0-6.5-3.4-7-5 .3-1 1.3-2.6 2.9-3.8zM8 3c4 0 6.5 3.4 7 5-.2.7-.8 1.8-1.7 2.8L5.2 3.6A7.3 7.3 0 0 1 8 3z"/></svg></span></td><td>The game cannot read the car: the read grant from <a href="03-deploy.html">step 3</a> is missing, so it pays as if at the ceiling. A line under the board names every such car, and the owner's taxi page shows the command that fixes it.</td></tr>
+<tr><td><span class="mark hosted" role="img" aria-label="A square with an H"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1.5h10A1.5 1.5 0 0 1 14.5 3v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5zM5 4v8h2V9h2v3h2V4H9v3H7V4z"/></svg></span></td><td>A hosted taxi. It is listed apart from the cars on Cloud Run.</td></tr>
+<tr><td>Cost</td><td>The points a minute a Cloud Run car pays for its vCPU, memory and instances, with its region band under it: near, Europe or far. A dash stands for a car the dispatch has not read yet. A car off Cloud Run shows the ceiling price.</td></tr>
+<tr data-if="speed"><td>Under ms</td><td>What the answer time makes of each fare.</td></tr>
+<tr><td>A red dot at Missed</td><td>One answer in ten, or more, came too late.</td></tr>
+<tr><td>A filled dot on the map</td><td>A taxi carrying a passenger. An open dot is on its way to one, or waiting.</td></tr>
+<tr><td>The streets</td><td>Streets and travel times come from Google Maps Platform. Every car already on a stretch slows the next one.</td></tr>
+<tr><td>The T key</td><td>At the big screen's own keyboard: Google's live traffic on the map, on and off.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="hosted">Hosted taxis</h2>
+<p>A hosted taxi is the one you get on <a href="../join">the join page</a>, with no Cloud Run service of your own.</p>
+<ul>
+  <li>The dispatch's own service drives it. You need only a phone.</li>
+  <li>You pick how it drives, on the join page or the phone view: Greedy, Nearest, Random or Sleepy. It drives the new way from its next turn.</li>
+  <li>It pays no running cost.</li>
+  <li>So it is not ranked with the cars on Cloud Run. The big screen lists the hosted taxis apart, under the ranking, with this mark: <span class="mark hosted" role="img" aria-label="A square with an H"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1.5h10A1.5 1.5 0 0 1 14.5 3v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5zM5 4v8h2V9h2v3h2V4H9v3H7V4z"/></svg></span></li>
+  <li>On your phone, the phone view ranks your hosted taxi among the hosted taxis.</li>
+  <li>You can honk it: press Honk on the join page or the phone view, and the big screen shows its name and makes its dot throb. One honk every 10 seconds.</li>
+  <li>Each hosted taxi has its own horn, dealt at random when it joins and kept: a car, a train, an old-school ah-oo-ga, a heavy truck or a ship.</li>
+  <li>It parks when no join page or phone view has had it open for 5 minutes. A locked phone counts as closed. A parked taxi is off the big screen.</li>
+  <li>A parked taxi keeps its name, token and score. Open the join page or the phone view again, and it drives on.</li>
+</ul>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

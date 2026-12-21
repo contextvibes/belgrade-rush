@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Style guide</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../workshop/workshop.css">
+<style>
+  /* The style page is built like a page of the guide: the text column, and the car readout beside
+     it. Every part below is the guide's own markup, drawn by workshop.css at the width the guide
+     draws it. Only what shows a token (a chip, a row of a scale) is styled here, from tokens.css
+     like every page. The rules are in docs/style-guide.md; TestStylePageShowsEveryPart keeps the
+     page level with workshop.css and tokens.css. */
+  .top { grid-template-columns: 1fr auto; }
+  /* this page has a few links and no More button: they stay in the bar at every width */
+  .top .links { display: flex; position: static; flex-direction: row; flex-wrap: wrap; gap: var(--s-1) var(--s-4); padding: 0; border: 0; font-size: var(--t-2); }
+  .top .links a { padding: 0; }
+  .content h2[id], .content h3[id] { scroll-margin-top: var(--s-8); }
+
+  /* a token's name, and a chip of its colour in each theme */
+  .k { font: 400 var(--t-1)/var(--lh-snug) var(--font-mono); color: var(--ink-2); white-space: nowrap; }
+  .chip { display: block; width: var(--s-7); height: var(--s-5); background: var(--c); border: var(--b-1) solid var(--ink-3); border-radius: var(--r-1); forced-color-adjust: none; }
+  .tokens td { vertical-align: middle; padding-top: var(--s-2); padding-bottom: var(--s-2); }
+  .tokens .group th { background: none; padding-top: var(--s-5); }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin: var(--s-5) 0; }
+  .theme { padding: var(--s-5); background: var(--bg); color: var(--ink); border: var(--b-1) solid var(--line); border-radius: var(--r-1); }
+  .theme p { margin-bottom: var(--s-2); }
+  .theme .actions { margin-top: var(--s-4); }
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); margin: var(--s-4) 0 var(--s-5); }
+  .four div { padding: var(--s-3); border-radius: var(--r-1); background: var(--c); color: var(--on-accent); font: 400 var(--t-1)/var(--lh-snug) var(--font-mono); forced-color-adjust: none; }
+
+  /* the scales: a row a step */
+  .scale > div { display: grid; grid-template-columns: var(--key) minmax(0, 1fr); gap: var(--s-4); align-items: baseline; padding: var(--s-3) 0; border-top: var(--b-1) solid var(--line); }
+  .scale > div:last-child { border-bottom: var(--b-1) solid var(--line); }
+  .scale { margin-bottom: var(--s-5); }
+  .scale .t { font-family: var(--font-display); font-weight: 700; line-height: var(--lh-head); letter-spacing: -0.01em; }
+  .space > div { align-items: center; padding: var(--s-2) 0; }
+  .space i { display: block; height: var(--s-3); background: var(--ink); border: var(--b-1) solid var(--ink); }
+  .shapes { display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: end; margin-bottom: var(--s-5); }
+  .shapes div { display: grid; gap: var(--s-2); justify-items: start; }
+  .shapes i { display: block; width: var(--s-7); height: var(--s-7); background: var(--surface); border: var(--b-1) solid var(--ink); }
+  .shapes .stroke { height: 0; border-width: 0; border-top-style: solid; border-top-color: var(--ink); }
+
+  /* parts the guide shows only in a state, shown here in that state */
+  .code .copy { opacity: 1; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .bar .more { display: inline-block; }
+  .ring { outline: var(--b-3) solid var(--blue); outline-offset: var(--b-2); }
+  .content > .map { max-width: var(--art); margin-bottom: var(--s-5); }
+  .content .pn { margin-top: var(--s-5); }
+  .content > .actions { margin: var(--s-3) 0 var(--s-4); }
+  .content > .strip { margin: var(--s-3) 0 var(--s-5); }
+  .content > .refs { margin-top: var(--s-3); }
+
+  @media (max-width: 640px) {
+    .top { grid-template-columns: 1fr; }
+    .tools { justify-content: flex-start; }
+    .themes { grid-template-columns: 1fr; }
+    .four { grid-template-columns: 1fr 1fr; }
+    .scale > div { grid-template-columns: 1fr; gap: var(--s-1); }
+    .scale .t { overflow-wrap: anywhere; }
+    .tokens th, .tokens td { padding: var(--s-2); }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../workshop/"><svg class="glyph" viewBox="0 0 36 16" aria-hidden="true"><path class="g-case" d="M6 8 H30"/><path class="g-line" d="M6 8 H30"/><circle cx="6" cy="8" r="4.5"/><circle cx="30" cy="8" r="4.5"/></svg><span>Style guide</span></a>
+  <div class="tools"><nav class="links" aria-label="On this page, and the guide"><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space</a><a href="#route">Route</a><a href="#parts">Parts</a><a href="../workshop/">The guide</a></nav></div>
+</header>
+<main class="main" id="main"><div class="content">
+<p class="eyebrow">Direction <span>/</span> Line</p>
+<h1>One route, a stop a step</h1>
+<p class="lede">The steps are stops on one route: the four of the 30-minute start solid, the two after it dashed.
+  This page draws every token and every part of the guide, as the browser draws them.</p>
+<p>It is built like a page of the guide: this text column, and the car readout beside it. The line above the title is an eyebrow, the title a page title, the paragraph under it a lede.
+  The rules and their reasons are in <code>docs/style-guide.md</code>; every value is in <code>tokens.css</code>.</p>
+
+<div class="sec-head"><h2 id="colour">Colour</h2>
+  <p class="sub">Each ground and ink has a light and a night value. The guide follows the device; the big screen is always night.</p></div>
+<div class="table"><table class="tokens">
+  <tr><th>Token</th><th>Light</th><th>Night</th><th>Use</th></tr>
+  <tr><td class="k">--bg</td><td><i class="chip" data-theme="day" style="--c: var(--bg)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--bg)"></i></td><td>the page</td></tr>
+  <tr><td class="k">--surface</td><td><i class="chip" data-theme="day" style="--c: var(--surface)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--surface)"></i></td><td>a raised part: a table, a callout, a stop</td></tr>
+  <tr><td class="k">--surface-2</td><td><i class="chip" data-theme="day" style="--c: var(--surface-2)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--surface-2)"></i></td><td>a sunk part: a table head, output</td></tr>
+  <tr><td class="k">--stage</td><td><i class="chip" data-theme="day" style="--c: var(--stage)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--stage)"></i></td><td>the big screen's ground, under its white cards</td></tr>
+  <tr><td class="k">--line</td><td><i class="chip" data-theme="day" style="--c: var(--line)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--line)"></i></td><td>hairlines</td></tr>
+  <tr><td class="k">--ink</td><td><i class="chip" data-theme="day" style="--c: var(--ink)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--ink)"></i></td><td>headings, body text, rings</td></tr>
+  <tr><td class="k">--ink-2</td><td><i class="chip" data-theme="day" style="--c: var(--ink-2)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--ink-2)"></i></td><td>a lede, a description, a label</td></tr>
+  <tr><td class="k">--ink-3</td><td><i class="chip" data-theme="day" style="--c: var(--ink-3)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--ink-3)"></i></td><td>a time, a hint</td></tr>
+  <tr><td class="k">--case</td><td><i class="chip" data-theme="day" style="--c: var(--case)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--case)"></i></td><td>the dark edge of a leg</td></tr>
+  <tr class="group"><th colspan="4">The panel: commands, the car readout and the token, light grey by day, dark by night</th></tr>
+  <tr><td class="k">--panel</td><td><i class="chip" data-theme="day" style="--c: var(--panel)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--panel)"></i></td><td>its ground</td></tr>
+  <tr><td class="k">--panel-2</td><td><i class="chip" data-theme="day" style="--c: var(--panel-2)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--panel-2)"></i></td><td>a field or a button on it</td></tr>
+  <tr><td class="k">--panel-line</td><td><i class="chip" data-theme="day" style="--c: var(--panel-line)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--panel-line)"></i></td><td>its hairlines</td></tr>
+  <tr><td class="k">--panel-ink</td><td><i class="chip" data-theme="day" style="--c: var(--panel-ink)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--panel-ink)"></i></td><td>its text</td></tr>
+  <tr><td class="k">--paper</td><td><i class="chip" data-theme="day" style="--c: var(--paper)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--paper)"></i></td><td>the ground of a QR code, white in any theme</td></tr>
+  <tr><td class="k">--panel-ink-2</td><td><i class="chip" data-theme="day" style="--c: var(--panel-ink-2)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--panel-ink-2)"></i></td><td>its labels and hints</td></tr>
+  <tr><td class="k">--ph</td><td><i class="chip" data-theme="day" style="--c: var(--ph)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--ph)"></i></td><td>a part of a prompt to fill in</td></tr>
+  <tr><td class="k">--ph-done</td><td><i class="chip" data-theme="day" style="--c: var(--ph-done)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--ph-done)"></i></td><td>the same part, filled in by the guide</td></tr>
+  <tr class="group"><th colspan="4">The map: the drawn street grid by day, the big screen by night</th></tr>
+  <tr><td class="k">--land</td><td><i class="chip" data-theme="day" style="--c: var(--land)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--land)"></i></td><td>the ground of the map</td></tr>
+  <tr><td class="k">--street</td><td><i class="chip" data-theme="day" style="--c: var(--street)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--street)"></i></td><td>a street</td></tr>
+  <tr><td class="k">--avenue</td><td><i class="chip" data-theme="day" style="--c: var(--avenue)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--avenue)"></i></td><td>a wide street</td></tr>
+  <tr><td class="k">--water</td><td><i class="chip" data-theme="day" style="--c: var(--water)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--water)"></i></td><td>water</td></tr>
+  <tr><td class="k">--map-label</td><td><i class="chip" data-theme="day" style="--c: var(--map-label)"></i></td><td><i class="chip" data-theme="night" style="--c: var(--map-label)"></i></td><td>a street name</td></tr>
+</table></div>
+<p>Every text is one of the three inks. Both themes, whatever your device says:</p>
+<div class="themes">
+  <div class="theme" data-theme="day"><p class="eyebrow">Light</p>
+    <p style="color: var(--ink)">Ink: headings and body text.</p><p style="color: var(--ink-2)">Ink 2: a lede, a description, a label.</p><p style="color: var(--ink-3)">Ink 3: a time, a hint.</p>
+    <p class="actions"><a class="btn" href="#colour">A button</a><a class="quiet" href="#colour">A quiet link</a></p></div>
+  <div class="theme" data-theme="night"><p class="eyebrow">Night</p>
+    <p style="color: var(--ink)">Ink: headings and body text.</p><p style="color: var(--ink-2)">Ink 2: a lede, a description, a label.</p><p style="color: var(--ink-3)">Ink 3: a time, a hint.</p>
+    <p class="actions"><a class="btn" href="#colour">A button</a><a class="quiet" href="#colour">A quiet link</a></p></div>
+</div>
+<h3>The four accents</h3>
+<p>Google's four base colours, the same in both themes. They are fills and lines: the route's legs, a marker, an edge, a button.
+  They are never the colour of text. Text on one of them is <code>--on-accent</code>, as here.</p>
+<div class="four">
+  <div style="--c: var(--blue)">--blue<br>#4285f4</div><div style="--c: var(--red)">--red<br>#ea4335</div>
+  <div style="--c: var(--yellow)">--yellow<br>#fbbc04</div><div style="--c: var(--green)">--green<br>#34a853</div>
+</div>
+<p>A busy stop, <code>--orange</code> (#fa7b17): a stop's dot on the map is ink, then orange at 1.5 and <code>--red</code>
+  at 2 times a stop's share of the passengers (at least 6 and 10). A fill, never text, as the four.</p>
+<p>The action colour, <code>--action</code>: a button, an on switch, a focus ring on the big screen. Google blue by day, with
+  <code>--on-action</code> text on it; the base blue by night, with dark text.</p>
+<div class="four">
+  <div class="theme" data-theme="day" style="--c: var(--action); color: var(--on-action)">--action, day<br>#1a73e8</div>
+  <div class="theme" data-theme="night" style="--c: var(--action); color: var(--on-action)">--action, night<br>#4285f4</div>
+</div>
+<p>A colour that means something is also said in words: a callout has a title, a car's state has a sentence.</p>
+
+<div class="sec-head"><h2 id="type">Type</h2>
+  <p class="sub">One family, Roboto, in three weights, and Roboto Mono at 400 for code only. One scale of seven sizes; no other size appears.</p></div>
+<div class="scale">
+  <div><span class="k">--t-7 · 64</span><span class="t" style="font-size: var(--t-7); line-height: var(--lh-tight); letter-spacing: -0.025em">Headline</span></div>
+  <div><span class="k">--t-6 · 40</span><span class="t" style="font-size: var(--t-6); line-height: var(--lh-tight); letter-spacing: -0.02em">A page title</span></div>
+  <div><span class="k">--t-5 · 30</span><span class="t" style="font-size: var(--t-5)">A section head, a figure</span></div>
+  <div><span class="k">--t-4 · 20</span><span class="t" style="font-size: var(--t-4)">A small head, the title of a row</span></div>
+  <div><span class="k">--t-4 · 20</span><span style="font-size: var(--t-4); line-height: var(--lh-snug); color: var(--ink-2)">A lede, in ink 2 at 400</span></div>
+  <div><span class="k">--t-3 · 16</span><span>Body text at 400, on a line height of 1.6, in lines of at most 32 em</span></div>
+  <div><span class="k">--t-2 · 14</span><span style="font-size: var(--t-2); line-height: var(--lh-snug); color: var(--ink-2)">Secondary text: a description, a cell of a table</span></div>
+  <div><span class="k">--t-2 · 14</span><span><code>code, a command, a token name</code></span></div>
+  <div><span class="k">--t-1 · 12</span><span class="eyebrow" style="margin: 0">A label, a time</span></div>
+</div>
+<p><strong>700</strong> is for headings, names and strong words. <span style="font-weight: 500">500 is for labels, buttons, tabs, times and figures, 0123456789, which keep one width.</span>
+  400 is for body text and code. Headings close up a little as they grow; a label in capitals opens out.</p>
+
+<div class="sec-head"><h2 id="space">Space</h2>
+  <p class="sub">One scale of eight steps. Every margin, padding and gap is one of them, or a sum of them.</p></div>
+<div class="scale space">
+  <div><span class="k">--s-1 · 4</span><i style="width: var(--s-1)"></i></div><div><span class="k">--s-2 · 8</span><i style="width: var(--s-2)"></i></div>
+  <div><span class="k">--s-3 · 12</span><i style="width: var(--s-3)"></i></div><div><span class="k">--s-4 · 16</span><i style="width: var(--s-4)"></i></div>
+  <div><span class="k">--s-5 · 24</span><i style="width: var(--s-5)"></i></div><div><span class="k">--s-6 · 32</span><i style="width: var(--s-6)"></i></div>
+  <div><span class="k">--s-7 · 48</span><i style="width: var(--s-7)"></i></div><div><span class="k">--s-8 · 72</span><i style="width: var(--s-8)"></i></div>
+</div>
+<p>Corners and strokes. A box has the small corner, the readout the larger one, a card on the big screen the largest, a stop is round.</p>
+<div class="shapes">
+  <div><i style="border-radius: var(--r-1)"></i><span class="k">--r-1 · 4</span></div><div><i style="border-radius: var(--r-2)"></i><span class="k">--r-2 · 10</span></div><div><i style="border-radius: var(--r-3)"></i><span class="k">--r-3 · 20</span></div><div><i style="border-radius: var(--r-round)"></i><span class="k">--r-round</span></div>
+  <div><i class="stroke" style="border-top-width: var(--b-1)"></i><span class="k">--b-1 · 1</span></div><div><i class="stroke" style="border-top-width: var(--b-2)"></i><span class="k">--b-2 · 2</span></div><div><i class="stroke" style="border-top-width: var(--b-3)"></i><span class="k">--b-3 · 3</span></div>
+</div>
+
+<div class="sec-head"><h2 id="route">The route</h2>
+  <p class="sub">The one figure of the look. A stop is a ring in ink; a leg is a coloured line with a dark edge, so it reads on any ground. The legs take the four colours in turn.</p></div>
+<h3>In the top bar</h3>
+<nav class="strip" aria-label="A sample of the top bar's route">
+  <a class="home" href="#route">Home</a><i class="leg"></i><a class="done" href="#route" aria-label="A done stop"><b>1</b></a><i class="leg"></i><a class="done" href="#route" aria-label="A done stop"><b>2</b></a>
+  <i class="leg"></i><a class="now" href="#route" aria-current="step" aria-label="The stop you are on, and where the room is"><b>3</b></a><i class="leg"></i><a href="#route" aria-label="The last stop of the 30-minute start"><b>4</b></a>
+  <i class="leg"></i><a class="later" href="#route" aria-label="A stop after the 30-minute start"><b>5</b></a><i class="leg"></i><a class="later" href="#route" aria-label="A stop after the 30-minute start"><b>6</b></a><i class="leg"></i><span class="end"></span><span class="count">2 of 4 done</span>
+</nav>
+<div class="table"><table>
+  <tr><th>State</th><th>Looks like</th><th>Also said in</th></tr>
+  <tr><td>Done</td><td>green fill</td><td>the stop's label, and the count</td></tr>
+  <tr><td>The page you are on</td><td>ink fill</td><td><code>aria-current</code></td></tr>
+  <tr><td>Where the room is by the clock</td><td>a red dot</td><td>the agenda row</td></tr>
+  <tr><td>Not part of the 30-minute start</td><td>dashed ring</td><td>"later" in the agenda; "all day" in the head of a page off the route</td></tr>
+</table></div>
+<p>A state is never shown by colour alone.</p>
+<h3>Down the agenda</h3>
+<p>With guided starts, the agenda is a table: a row a stop, a column a start. The route is the only colour in it. The start that is on has its head turned round, an ink edge, bolder times, and the words "on now".</p>
+<p class="starts-now">Start 2 is on now.</p>
+<div class="table"><table class="starts">
+  <thead><tr><th scope="col">Step</th><th scope="col">Start 1<i hidden>on now</i></th><th scope="col" class="on" aria-current="time">Start 2<i>on now</i></th><th scope="col">Start 3<i hidden>on now</i></th></tr></thead>
+  <tbody>
+    <tr class="done"><th scope="row"><a href="#route"><span class="rstop">1</span><span class="what"><strong>A done stop</strong><span class="desc">One line that says what it is for.</span></span></a></th><td>11:30</td><td class="on">12:00</td><td>12:30</td></tr>
+    <tr><th scope="row"><a href="#route"><span class="rstop">2</span><span class="what"><strong>A stop</strong><span class="desc">The legs run from ring to ring.</span></span></a></th><td>11:38</td><td class="on">12:08</td><td>12:38</td></tr>
+    <tr><th scope="row"><a href="#route"><span class="rstop">3</span><span class="what"><strong>A stop</strong><span class="desc">Rows, times and heads stay ground and ink.</span></span></a></th><td>11:44</td><td class="on">12:14</td><td>12:44</td></tr>
+    <tr><th scope="row"><a href="#route"><span class="rstop">4</span><span class="what"><strong>The last stop</strong><span class="desc">Its leg runs to the end of the line.</span></span></a></th><td>11:52</td><td class="on">12:22</td><td>12:52</td></tr>
+    <tr class="terminus"><th scope="row"><div><span class="rstop" aria-hidden="true"></span><span class="what"><strong>The end of the 30-minute start</strong></span></div></th><td>12:00</td><td class="on">12:30</td><td>13:00</td></tr>
+  </tbody>
+</table></div>
+<p>Without guided starts, and for the stops after the 30 minutes, the agenda is the route itself, with a time column:</p>
+<ol class="line">
+  <li class="done"><a href="#route"><span class="rstop">1</span><span class="when"><b>start</b><i>8 min</i></span><span class="what"><strong>A done stop</strong><span class="desc">One line that says what it is for.</span></span></a></li>
+  <li class="now"><a href="#route"><span class="rstop">2</span><span class="when"><b>+8 min</b><i>6 min</i></span><span class="what"><strong>Where the room is <span class="tag planned">not built yet</span></strong><span class="desc">A dashed tag marks what is planned and not built.</span></span></a></li>
+  <li class="terminus"><div><span class="rstop" aria-hidden="true"></span><span class="when"><b>+30 min</b></span><span class="what"><strong>The end of the 30-minute start.</strong></span></div></li>
+  <li class="rest"><a href="#route"><span class="rstop">5</span><span class="when"><b>later</b><i>about 8 min</i></span><span class="what"><strong>A stop after it</strong><span class="desc">Dashed, because it is not part of the 30-minute start.</span></span></a></li>
+</ol>
+<h3>On a street grid</h3>
+<p>The home page draws the route once more, on an invented grid. The big screen draws real streets the same way.</p>
+<svg class="map" viewBox="0 0 560 300" role="img" aria-label="A drawn street grid with a short route">
+  <rect class="land" x="0" y="0" width="560" height="300" rx="10"/>
+  <path class="water" d="M-20 250 C 90 200, 170 290, 300 262 S 500 226, 580 270 L 580 320 L -20 320 Z"/>
+  <g class="streets"><path d="M150 -10 L190 310"/><path d="M385 -10 L372 310"/><path d="M-10 60 L570 40"/><path d="M-10 200 L570 196"/></g>
+  <g class="avenues"><path d="M-10 290 L570 20"/></g>
+  <path class="route-case" d="M62 122 L161 118 L283 113 L290 198 L420 196"/>
+  <g class="legs"><path d="M62 122 L161 118"/><path d="M161 118 L283 113"/><path d="M283 113 L290 198"/><path d="M290 198 L420 196"/></g>
+  <g class="stops">
+    <g transform="translate(161 118)"><circle r="13"/><text y="5">1</text></g>
+    <g transform="translate(283 113)"><circle r="13"/><text y="5">2</text></g>
+    <g class="later" transform="translate(290 198)"><circle r="13"/><text y="5">3</text></g>
+  </g>
+  <g class="begin" transform="translate(62 122)"><circle r="11"/><circle class="core" r="4"/></g>
+  <g class="finish" transform="translate(420 196)"><rect x="-11" y="-11" width="22" height="22" rx="4"/></g>
+</svg>
+<h3>As a key</h3>
+<p>The three rules of the game are keyed like a map's legend, with a line sample each.</p>
+<div class="rules">
+  <div class="rule"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="k-thin" d="M4 12 H116"/></svg>
+    <h3>Cheap</h3><p>A thin line: reserve little.</p></div>
+  <div class="rule"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="k-dash" d="M4 12 H104"/><path class="k-head" d="M100 5 L112 12 L100 19"/></svg>
+    <h3>Fast</h3><p>A dashed line with a head: answer in time.</p></div>
+  <div class="rule"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="k-case" d="M6 12 H114"/><path class="k-route" d="M6 12 H114"/><circle class="k-stop" cx="36" cy="12" r="6"/><circle class="k-stop" cx="84" cy="12" r="6"/></svg>
+    <h3>Good</h3><p>The route itself: drive well.</p></div>
+</div>
+
+<div class="sec-head"><h2 id="parts">Parts</h2>
+  <p class="sub">Each is the guide's own markup. A new page is made from these, and from nothing else.</p></div>
+<h3>The head of a step</h3>
+<div class="step-head"><span class="rstop">4</span><span class="meta">Step 4 of 4 · 6 min</span><span class="tag svc">Cloud Run</span><span class="tag svc red">IAM</span><span class="tag svc green">Maps Platform</span><span class="tag svc yellow">Gemini</span><span class="tag planned">not built yet</span></div>
+<p>The stop, the step's place and time, a tag for each service it uses, and a dashed tag for what is planned.</p>
+<h3>Buttons and links</h3>
+<p class="actions"><a class="btn" href="#parts">A button <span aria-hidden="true">→</span></a><a class="quiet" href="#parts">A quiet link</a></p>
+<p>One button a view, for the next thing to do. In running text, <a href="#parts">a link</a> has a blue underline and ink words,
+  <a class="term" href="#terms">a word from the glossary</a> a dotted one, and <code>inline code</code> a sunk ground, kept whole on one line.</p>
+<h3 id="focus">Keyboard focus</h3>
+<p>Every stop, link, button and field takes the same blue ring. Press Tab to see it move; this one is drawn fixed:</p>
+<p class="actions"><a class="btn ring" href="#focus">A button with the ring</a></p>
+<h3>Callouts</h3>
+<div class="note info"><strong>Info</strong><p>What just happened, or why. A blue edge; the words stay ink.</p></div>
+<div class="note tip"><strong>Tip</strong><p>A better way. Green.</p></div>
+<div class="note warn"><strong>Warning</strong><p>Easy to get wrong. Yellow.</p></div>
+<div class="note stop"><strong>Stop</strong><p>Do this, or lose something. Red.</p></div>
+<div class="note planned"><strong>Not built yet</strong><p>Planned and not there. Dashed.</p></div>
+<h3>Code</h3>
+<p>A command is on the panel, light grey by day; what it prints is on a sunk ground. Each has a Copy button, which turns green for a moment.</p>
+<div class="code"><pre><code>gcloud run deploy my-taxi --allow-unauthenticated</code></pre><button class="copy" type="button">Copy</button></div>
+<div class="code out"><pre><code>{"id":"v12","name":"YOUR-NAME"}</code></pre><button class="copy ok" type="button">Copied</button></div>
+<h3>A part to fill in</h3>
+<p class="fill-line">A prompt marks each part the reader fills in, <mark class="ph">[bracketed and yellow]</mark>; one the guide could fill in turns <mark class="ph filled">green</mark>. The brackets are in the copied text.</p>
+<div class="code prompt"><pre><code>My service now: <mark class="ph">[CPU]</mark> vCPU, region <mark class="ph filled">europe-west4</mark>.</code></pre><button class="copy" type="button">Copy</button></div>
+<h3>Tabs</h3>
+<div class="tabs">
+  <div class="tabs-nav" role="tablist"><button class="tab" type="button" role="tab" aria-selected="true">The chosen tab</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1">Another</button></div>
+  <div class="panel"><p>Two ways to do one thing. The chosen tab is ink with an ink edge, not blue.</p></div>
+</div>
+<h3>Tasks, and a fix</h3>
+<ul class="tasks">
+  <li class="head">Done when</li>
+  <li><label><input type="checkbox" checked><span>A ticked task.</span></label></li>
+  <li><label><input type="checkbox"><span>An open task, with <code>inline code</code>.</span></label></li>
+</ul>
+<details class="fix"><summary>A problem you may meet</summary><div><p>What it means, and what to do.</p></div></details>
+<details class="fix" open><summary>An open one</summary><div><p>A step is done when every task on its page is ticked.</p></div></details>
+<h3>A mark of the board</h3>
+<p><span class="mark" role="img" aria-label="A lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.75 0h3.5V5a1.75 1.75 0 0 0-3.5 0z"/></svg></span> proven private, <span class="mark" role="img" aria-label="A leaf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5C7 1.5 2.5 5 2.5 10c0 1.3.3 2.4.9 3.3L1.5 15.2l.8.8 1.9-1.9c.9.6 2 .9 3.3.9 5 0 7-5.5 7-13.5zM5 12.2C6.5 9 8.6 6.8 11.5 5c-2.2 2-3.9 4.3-5.4 7.6z"/></svg></span> low carbon, <span class="mark over" role="img" aria-label="A circle with a bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM4 7h8v2H4z"/></svg></span> over the ceiling, <span class="mark noread" role="img" aria-label="An eye struck through"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.3 2.7 2.7 1.3l12 12-1.4 1.4-2.2-2.2A7.6 7.6 0 0 1 8 13c-4 0-6.5-3.4-7-5 .3-1 1.3-2.6 2.9-3.8zM8 3c4 0 6.5 3.4 7 5-.2.7-.8 1.8-1.7 2.8L5.2 3.6A7.3 7.3 0 0 1 8 3z"/></svg></span> cannot be read, <span class="mark hosted" role="img" aria-label="A square with an H"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1.5h10A1.5 1.5 0 0 1 14.5 3v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5zM5 4v8h2V9h2v3h2V4H9v3H7V4z"/></svg></span> hosted: drawn as on the big screen, and always beside its words.</p>
+<h3>Table</h3>
+<div class="table"><table>
+  <tr><th>Lever</th><th>Gives you</th><th>Costs you</th></tr>
+  <tr><td>More taxis</td><td>More fares</td><td>More requests each second</td></tr>
+  <tr><td>A farther region</td><td>Cheaper resources</td><td>Every answer travels further</td></tr>
+</table></div>
+<h3>Figures</h3>
+<p>A figure is Roboto 500, in ink, with a label and a small marker in one of the four. The car readout, beside this column or after it, has the same figures on the panel.</p>
+<div class="readout"><div><span>Steps</span><b>04</b></div><div><span>Minutes</span><b>30</b></div><div><span>Rules</span><b>03</b></div></div>
+<h3>More, in the top bar</h3>
+<p>Under 1100 px the other pages fold into one button beside the name.</p>
+<div class="bar"><button class="more" type="button">More</button></div>
+<h3>A drawing</h3>
+<p>A drawing is made of the route's own lines and rings, with boxes in ink and words in the three inks. A box takes a small marker in one of the four; a dashed box is one of many.
+  A drawing too wide for a phone has a second one drawn for it, in the same figure.</p>
+<div class="fig">
+<svg class="map fig-wide" viewBox="0 0 560 120" role="img" aria-label="A sample drawing: a box asks a dashed box over a line, and gets an answer">
+  <defs><marker id="style-arrow-wide" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+  <rect class="thick" x="1.5" y="1.5" width="197" height="80" rx="4"/><text class="lbl" x="16" y="24">WHERE IT RUNS</text>
+  <rect class="sq" x="16" y="38" width="10" height="10"/><text class="ttl" x="34" y="48">A part</text><text x="16" y="70">What it does, in a line.</text>
+  <path class="wire" d="M200 30 H358" marker-end="url(#style-arrow-wide)"/><text class="mono" x="280" y="22" text-anchor="middle">POST /move</text>
+  <path class="wire" d="M360 60 H202" marker-end="url(#style-arrow-wide)"/>
+  <rect class="many" x="361" y="1" width="198" height="80" rx="4"/><text class="lbl" x="376" y="24">ONE OF MANY</text>
+  <rect class="sq red" x="376" y="38" width="10" height="10"/><rect class="sq green" x="390" y="38" width="10" height="10"/><rect class="sq yellow" x="404" y="38" width="10" height="10"/>
+  <text class="ttl" x="422" y="48">Another</text>
+  <path class="route-case" d="M8 106 H552"/><g class="legs"><path d="M8 106 H552"/></g>
+  <g class="stops"><g transform="translate(100 106)"><circle r="9"/></g><g transform="translate(460 106)"><circle r="9"/></g></g>
+</svg>
+<svg class="map fig-phone" viewBox="0 0 360 120" role="img" aria-label="The same sample, drawn for a phone">
+  <defs><marker id="style-arrow-phone" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+  <rect class="thick" x="1.5" y="1.5" width="137" height="80" rx="4"/><rect class="sq" x="14" y="16" width="10" height="10"/><text class="ttl" x="32" y="26">A part</text>
+  <path class="wire" d="M140 40 H218" marker-end="url(#style-arrow-phone)"/>
+  <rect class="many" x="221" y="1" width="138" height="80" rx="4"/><text class="ttl" x="234" y="26">Another</text>
+  <path class="route-case" d="M8 106 H352"/><g class="legs"><path d="M8 106 H352"/></g>
+</svg>
+</div>
+<p>A sequence puts its drawing beside its numbered steps, and above them on a phone. The time runs down a dotted line.</p>
+<div class="fig turn">
+<svg class="map" viewBox="0 0 360 120" role="img" aria-label="A sample sequence of two steps">
+  <path class="life" d="M60 8 V112 M300 8 V112"/>
+  <g class="stops"><g transform="translate(60 30)"><circle r="13"/><text y="5">1</text></g><g transform="translate(300 90)"><circle r="13"/><text y="5">2</text></g></g>
+</svg>
+<ol><li>The first step, said in words.</li><li>The second.</li></ol>
+</div>
+<h3>Look-up pages</h3>
+<div class="refs">
+  <a href="#parts"><h3>A card<span aria-hidden="true">→</span></h3><p>One line on what the page is for.</p></a>
+  <a href="#parts"><h3>Another<span aria-hidden="true">→</span></h3><p>No shadow; the edge turns ink under the pointer.</p></a>
+  <a href="#parts"><h3>A third<span aria-hidden="true">→</span></h3><p>One line on what the page is for.</p></a>
+  <a href="#parts"><h3>A fourth<span aria-hidden="true">→</span></h3><p>Four across, two under 1100 px, one on a phone.</p></a>
+</div>
+<dl class="terms" id="terms">
+  <dt id="term-a">A word</dt><dd>Its short meaning, as the glossary gives it.</dd>
+  <dt id="term-b">Another word</dt><dd>The word a link points at gets a yellow edge.</dd>
+</dl>
+<h3>The end of a page</h3>
+<nav class="pn" aria-label="A sample of previous and next"><a class="prev" href="#parts"><small>← Previous</small><b>3. The stop before</b></a><a class="next" href="#parts"><small>Next →</small><b>5. The stop after</b></a></nav>
+<footer class="foot"><p>A line on whose names and data these are.</p><span><button type="button">Clear my ticks</button><a href="#main">Style guide</a></span></footer>
+
+<div class="sec-head"><h2 id="avoids">What this look avoids</h2>
+  <p class="sub">Named so they do not creep back in.</p></div>
+<ul>
+  <li>A sidebar of links down the left, as on a documentation site.</li>
+  <li>A four-colour stripe across the top of the page, and blue for the active item.</li>
+  <li>Text set in one of the four colours.</li>
+  <li>Cards with drop shadows, glass and blur, gradient or blob art.</li>
+  <li>Pills on everything, and round number badges in pastel tints.</li>
+  <li>Emoji and stock icons. The drawn route, its line samples and the drawings made of them are the only pictures.</li>
+  <li>A city: no skyline, street name or landmark is part of the look.</li>
+  <li>A taxi theme: no checker, no meter, no yellow-and-black.</li>
+</ul>
+</div>
+<aside class="rail" aria-label="A sample of the car readout">
+  <div class="check"><span class="game live">Game live · 38 cars</span><h3>Is my car answering?</h3>
+    <p>The car readout: on every page of the guide, beside the text, and after it under 1100 px.</p>
+    <form onsubmit="return false"><input value="car-07" aria-label="A sample vehicle name"><button type="submit">Check</button></form>
+    <div class="verdict" data-state="ok"><i></i><span>Answering in time</span></div>
+    <div class="verdict" data-state="warn"><i></i><span>Missing turns: 14% of answers are late</span></div>
+    <div class="verdict" data-state="miss"><i></i><span>Silent: no answer has arrived in time</span></div>
+    <div class="nums"><div><b>412</b><span>Score</span></div><div><b>27</b><span>Fares</span></div><div><b>38</b><span>Answer ms</span></div><div><b>2%</b><span>Missed turns</span></div></div>
+  </div>
+</aside>
+</main>
+</body>
+</html>

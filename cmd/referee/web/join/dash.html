@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>My taxi</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/join/join.css">
+<link rel="stylesheet" href="/join/dash.css">
+</head>
+<body>
+<!-- A hosted taxi's dashboard, for a laptop that chose a hosted taxi
+     on the join page. The stock car's dashboard (internal/brain/dash.html) in the site's own look:
+     the score, the place in its class, its fares and missed answers, and the referee's latest asks,
+     all from GET /dash, one read every few seconds while the page is in front. A hosted taxi pays
+     no running cost, so there is none here. The taxi is the one this browser keeps (rush.taxi);
+     this page keeps it on the streets as the join page does, and has its picker and its horn. -->
+<main class="join dash" id="main">
+  <p class="eyebrow" id="game">My taxi</p>
+  <!-- The countdown to lunch (/clock.js): one read at load, then the /dash reads carry it. -->
+  <p class="eyebrow" id="lunch" role="timer" data-lunch hidden></p>
+  <h1 id="dash-name">My taxi</h1>
+  <p class="lede" id="dash-sub">Looking for your taxi.</p>
+
+  <section id="none" hidden>
+    <p class="msg" data-state="bad" id="none-msg"></p>
+    <a class="btn" href="/join">Go to the join page</a>
+  </section>
+
+  <section id="board" hidden>
+    <div class="tiles">
+      <div class="tile"><p class="t-head">Score</p><p class="big" id="d-score">-</p><p class="hint" id="d-points"></p></div>
+      <div class="tile"><p class="t-head">Place in its class</p><p class="big" id="d-place">-</p><p class="hint" id="d-of"></p></div>
+      <div class="tile"><p class="t-head">Fares</p><p class="big" id="d-fares">-</p><p class="hint">delivered</p></div>
+      <div class="tile"><p class="t-head">Answers</p><p class="big" id="d-answers">-</p><p class="hint" id="d-answer-note"></p></div>
+      <div class="tile"><p class="t-head">Answer time</p><p class="big" id="d-latency">-</p><p class="hint">ms, on the hosted service</p></div>
+    </div>
+
+    <div id="honk" class="honk"></div>
+    <div id="drive"></div>
+
+    <h2>Fares and answers, as the dispatch saw them</h2>
+    <table class="list"><tbody id="d-events"><tr><td class="none">Nothing yet.</td></tr></tbody></table>
+
+    <h2>The dispatch's latest asks to your taxi</h2>
+    <table class="list">
+      <thead><tr><th>Time</th><th>At</th><th>Waiting</th><th>It answered</th><th>ms</th></tr></thead>
+      <tbody id="d-asks"><tr><td colspan="5" class="none">None yet.</td></tr></tbody>
+    </table>
+    <p class="hint" id="d-foot">The dispatch keeps the latest asks while it runs; a restart starts them again, and keeps the score.</p>
+  </section>
+
+  <div class="row">
+    <a class="quiet" href="/join">Back to the join page</a>
+    <button class="quiet link" type="button" id="dismiss">Dismiss my taxi</button>
+    <a class="quiet" href="/watch">The game board</a>
+  </div>
+</main>
+<script src="/workshop/config.js"></script>
+<script src="/horn.js"></script>
+<script src="/join/hosted.js"></script>
+<script src="/clock.js" data-once></script>
+<script src="/join/dash.js"></script>
+</body>
+</html>

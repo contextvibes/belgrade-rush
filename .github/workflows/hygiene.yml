@@ -1,0 +1,108 @@
+name: Hygiene
+
+# Conventional Commits and a credential scan over the added lines of a push
+# or pull request, language-agnostic on purpose; and, as a job of its own,
+# gofmt, go vet and the Go tests over the whole tree.
+#
+# This is the DETECTOR. The gate is .githooks/, which runs before the objects
+# reach the server — a workflow can only report what is already pushed. Both
+# exist because the hook can be skipped with --no-verify and this cannot.
+#
+# It runs on push to main as well as on pull_request, so work pushed straight
+# to main is scanned too.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: hygiene-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Commit hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Resolve the range
+        id: range
+        run: |
+          # On a pull request the base is the merge target. On a push it is the
+          # ref's previous tip — which is all-zeros for a new branch, and gone
+          # after a force-push or a prune. Both fall back to HEAD's parent, and
+          # a root commit falls back to the empty tree, so this always resolves
+          # to something scannable rather than to an empty range that passes.
+          base="${{ github.event.pull_request.base.sha }}"
+          [ -n "$base" ] || base="${{ github.event.before }}"
+          if [ -z "$base" ] \
+             || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            if git rev-parse -q --verify HEAD^ >/dev/null; then
+              base=$(git rev-parse HEAD^)
+              echo "No usable base — falling back to HEAD^ ($base)."
+            else
+              base=4b825dc642cb6eb9a060e54bf8d69288fbee4904  # the empty tree
+              echo "Root commit — scanning against the empty tree."
+            fi
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+      - name: Conventional Commits
+        run: |
+          base="${{ steps.range.outputs.base }}"
+          bad=0
+          for sha in $(git rev-list "$base"..HEAD 2>/dev/null || git rev-list -1 HEAD); do
+            msg=$(git log -1 --format=%s "$sha")
+            case "$msg" in
+              "Merge "*|"Revert "*|"fixup! "*|"squash! "*) continue ;;
+            esac
+            if ! echo "$msg" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(.+\))?!?: .+'; then
+              echo "❌ $sha: $msg"
+              bad=1
+            fi
+          done
+          exit $bad
+      - name: Secret scan (added lines)
+        run: |
+          base="${{ steps.range.outputs.base }}"
+          added=$(git diff "$base" HEAD | grep -E '^\+' || true)
+          # -{5} instead of five literal dashes so this never matches itself.
+          if printf '%s\n' "$added" | grep -qE 'gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{36,}|AIza[A-Za-z0-9_-]{35}|AKIA[A-Z0-9]{16}|-{5}BEGIN.*PRIVATE KEY'; then
+            echo "🔑 Potential credential in the diff."
+            exit 1
+          fi
+          # Two markers, not one. A service-account key adds the type line AND a
+          # private_key field; prose that quotes the type line adds only the one.
+          if printf '%s\n' "$added" | grep -qE '"type"[[:space:]]*:[[:space:]]*"service_account"' \
+             && printf '%s\n' "$added" | grep -qE '"private_key"[[:space:]]*:'; then
+            echo "🔑 GCP service-account key in the diff."
+            exit 1
+          fi
+
+  go:
+    name: Go (gofmt, vet, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false  # no go.sum to key a cache on: the module has no dependencies
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "❌ Needs formatting (run gofmt -w):"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -count=1 ./...

@@ -1,0 +1,11 @@
+{
+  "name": "belgrade-rush-e2e",
+  "private": true,
+  "description": "Playwright tests for the game flow and the pages",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

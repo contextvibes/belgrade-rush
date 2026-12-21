@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Workshop</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="home">
+<main class="main" id="main">
+<section class="hero wide">
+  <div>
+    <p class="eyebrow"><span data-fill="game">City Rush</span> <span>/</span> Workshop</p>
+    <h1>Put your taxi on the streets in <span>30&nbsp;minutes</span></h1>
+    <p class="lede">Deploy a taxi brain on Cloud Run and race everyone in the room on one Google Map of the city.
+      Cheap, fast and good: find your own balance.</p>
+    <!-- The two ways in: this guide is the laptop's. A phone that lands
+         here is told so and sent to the join page; workshop.js shows it on a touch screen with no mouse. -->
+    <div class="note tip" id="on-phone" hidden><strong>On a phone?</strong>
+      <p>The deploy in this guide needs a laptop. On a phone, take a hosted taxi in a minute: scan the QR code on the big screen, or <a href="../join">open the join page</a>.</p></div>
+    <p class="actions"><a class="btn" href="01-credit.html">Start at step 1 <span aria-hidden="true">→</span></a><a class="quiet" href="#agenda-head">See the agenda</a></p>
+  </div>
+  <svg class="map" viewBox="0 0 560 440" role="img" aria-label="A drawn street grid with a route of six stops">
+    <rect class="land" x="0" y="0" width="560" height="440" rx="10"/>
+    <path class="water" d="M-20 330 C 90 270, 170 390, 300 350 S 500 300, 580 372 L 580 460 L -20 460 Z"/>
+    <g class="streets">
+      <path d="M40 -10 L120 450"/><path d="M150 -10 L215 450"/><path d="M270 -10 L300 450"/><path d="M385 -10 L372 450"/><path d="M490 -10 L452 450"/>
+      <path d="M-10 60 L570 30"/><path d="M-10 140 L570 118"/><path d="M-10 222 L570 212"/><path d="M-10 296 L570 300"/>
+    </g>
+    <g class="avenues"><path d="M-10 400 L570 70"/><path d="M-10 182 L570 256"/></g>
+    <path class="route-case" d="M62 118 L161 114 L283 109 L290 216 L378 215 L381 122 L484 118 L470 290"/>
+    <g class="legs"><path d="M62 118 L161 114"/><path d="M161 114 L283 109"/><path d="M283 109 L290 216"/><path d="M290 216 L378 215"/><path d="M378 215 L381 122"/><path d="M381 122 L484 118"/><path d="M484 118 L470 290"/></g>
+    <g class="stops">
+      <g transform="translate(161 114)"><circle r="13"/><text y="5">1</text></g>
+      <g transform="translate(283 109)"><circle r="13"/><text y="5">2</text></g>
+      <g transform="translate(290 216)"><circle r="13"/><text y="5">3</text></g>
+      <g transform="translate(378 215)"><circle r="13"/><text y="5">4</text></g>
+      <g class="later" transform="translate(381 122)"><circle r="13"/><text y="5">5</text></g>
+      <g class="later" transform="translate(484 118)"><circle r="13"/><text y="5">6</text></g>
+    </g>
+    <g class="begin" transform="translate(62 118)"><circle r="11"/><circle class="core" r="4"/></g>
+    <g class="finish" transform="translate(470 290)"><rect x="-11" y="-11" width="22" height="22" rx="4"/></g>
+  </svg>
+</section>
+<div class="readout wide" aria-label="Your start in numbers">
+  <div><span>Steps</span><b>04</b></div><div><span>Minutes</span><b>30</b></div><div><span>Rules</span><b>03</b></div>
+</div>
+
+<section class="wide">
+  <div class="sec-head"><h2>The three rules</h2>
+    <p class="sub">The dispatch asks your service where each taxi should go next, about once a second. How you size that service decides your game.</p></div>
+  <div class="rules">
+    <div class="rule"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="k-thin" d="M4 12 H116"/></svg>
+      <h3>Cheap</h3><p>Every vCPU, gigabyte and instance you reserve costs points each minute. Give your taxi only what it needs.</p></div>
+    <div class="rule"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="k-dash" d="M4 12 H104"/><path class="k-head" d="M100 5 L112 12 L100 19"/></svg>
+      <h3>Fast</h3><p>The dispatch waits 800 ms for each answer. The distance to your region decides most of your answer time.<span data-if="speed"> A fast answer earns more on each fare.</span></p></div>
+    <div class="rule"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="k-case" d="M6 12 H114"/><path class="k-route" d="M6 12 H114"/><circle class="k-stop" cx="36" cy="12" r="6"/><circle class="k-stop" cx="84" cy="12" r="6"/></svg>
+      <h3>Good</h3><p>A private taxi earns 1.5 times each fare, and a smarter car wastes less driving.</p></div>
+  </div>
+</section>
+
+<div class="content">
+  <div class="sec-head" id="agenda-head"><h2>Workshop agenda</h2>
+    <p class="sub"><span data-if="starts"><span data-fill="starts">Pick a start.</span></span>
+      <span data-unless="starts">Your start takes 30 minutes: four steps, on the stock car, and your taxi is on the streets.</span></p></div>
+  <ol class="line" id="agenda"></ol>
+</div>
+
+<div class="content">
+  <div class="sec-head" id="after-head"><h2>After your 30 minutes</h2>
+    <p class="sub">If you want more, you choose.</p></div>
+  <h3>Stay on</h3>
+  <p>Keep your seat<span data-if="startsEnd"> until <span data-fill="startsEnd">the last start ends</span></span> and go on: tune your
+    car in step 5, ask Gemini for advice in step 6, or write your own car.</p>
+  <h3>Finish later</h3>
+  <p>Every step is written out on these pages, so you can finish the rest on your own. Keep this page's address,
+    your project and your car's token from step 4.</p>
+  <p><span data-if="creditLasts">Your credit lasts <span data-fill="creditLasts">a set time</span> from when you claim it. The claim page says when yours ends.</span>
+    <span data-if="gameEnds">The game and this guide stop at <span data-fill="gameEnds">the time your host gives</span>. Copy what you want to keep.</span>
+    Delete your service when you are done.</p>
+  <h3>The score</h3>
+  <p>One board on the big screen keeps the score for everyone, whichever start you
+    came to.<span data-if="window"> It ranks the points of the last <span data-fill="window">few</span> minutes.</span> See <a href="day-board.html">how the day is scored</a>.</p>
+</div>
+
+<section class="wide">
+  <div class="sec-head"><h2>Reference</h2><p class="sub">Look-up pages for during and after your start.</p></div>
+  <div class="refs">
+    <a href="referee-and-taxi.html"><h3>The dispatch and your taxi<span aria-hidden="true">→</span></h3><p>The parts of the game, one turn, and the one agreement every taxi keeps.</p></a>
+    <a href="own-car.html"><h3>Write your own car<span aria-hidden="true">→</span></h3><p>The one request your car must answer, and every answer it may give.</p></a>
+    <a href="troubleshooting.html"><h3>When it goes wrong<span aria-hidden="true">→</span></h3><p>The errors you are likely to meet today, and what to do about each.</p></a>
+    <a href="glossary.html"><h3>Glossary<span aria-hidden="true">→</span></h3><p>Short meanings for the words on these pages.</p></a>
+  </div>
+</section>
+</main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

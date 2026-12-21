@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>6. Ask Gemini for advice</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="ai">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>Ask Gemini for advice</h1>
+<p class="lede">This step is optional. Copy a prompt below into <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>, read what Gemini answers,
+  and decide for yourself what to change.</p>
+
+<h2>Open AI Studio</h2>
+<p>Sign in with your personal Gmail account. Your event credit cannot be applied to AI Studio: use its free tier.</p>
+<div class="note stop"><strong>Paste no key and no token</strong><p>Leave your car's token, the join code and any key out of a prompt.</p></div>
+
+<h2>Advice on your settings</h2>
+<p class="fill-line"><strong>Fill in the <mark class="ph">[highlighted]</mark> parts before you paste.</strong> Replace each one with your own value, brackets included. Your score, fares, answer time and missed turns are under <a href="#car">Is my car answering?</a> on this page: check your car there, and they fill in here.</p>
+<div class="code prompt"><pre><code>I play a game with a taxi service on Cloud Run. A dispatch service asks it for a move
+about once a second, one request at a time. An answer after 800 ms is a missed
+turn: it costs about a second and no points. A service that only the dispatch may
+call earns 1.5 times each fare.
+
+Every minute I pay 20 points a vCPU and 10 a GiB of memory, times my maximum
+instances. That is the price in europe-west4. Other europe- regions pay 0.75 of
+it, the rest of the world 0.5. Above 2 vCPU, 2 GiB or 3 instances, my fares add
+nothing and I still pay.
+
+My service: <mark class="ph" data-ph="name">[NAME]</mark>.
+My service now: <mark class="ph" data-ph="cpu">[CPU]</mark> vCPU, <mark class="ph" data-ph="memory">[MEMORY]</mark> GiB, <mark class="ph" data-ph="max">[MAX]</mark> maximum instances, region <mark class="ph" data-ph="region">[REGION]</mark>.
+My numbers now: score <mark class="ph" data-ph="score">[SCORE]</mark>, fares <mark class="ph" data-ph="fares">[FARES]</mark>, answer time <mark class="ph" data-ph="ms">[MS]</mark> ms, missed turns <mark class="ph" data-ph="percent">[PERCENT]</mark> %.
+
+Which one setting would you change first, and why? Show what it costs me a
+minute before and after, and give the gcloud run services update command.</code></pre></div>
+<p>A shorter one, for a second question:</p>
+<p class="fill-line">Fill in the <mark class="ph">[highlighted]</mark> parts before you paste.</p>
+<div class="code prompt"><pre><code>I changed <mark class="ph" data-ph="setting">[SETTING]</mark> from <mark class="ph" data-ph="old">[OLD]</mark> to <mark class="ph" data-ph="new">[NEW]</mark>. My missed turns went from <mark class="ph" data-ph="">[PERCENT BEFORE]</mark> % to
+<mark class="ph" data-ph="">[PERCENT AFTER]</mark> %, and my score from <mark class="ph" data-ph="">[SCORE BEFORE]</mark> to <mark class="ph" data-ph="">[SCORE AFTER]</mark> in <mark class="ph" data-ph="minutes">[MINUTES]</mark> minutes. Was it worth
+the points? What would you try next?</code></pre></div>
+
+<h2>Write your own car</h2>
+<p>This prompt holds the request and the answers of <a href="own-car.html">Write your own car</a>, so Gemini has what the dispatch sends and expects.</p>
+<p class="fill-line">Fill in the <mark class="ph">[highlighted]</mark> part before you paste: the language of your car, <mark class="ph">[LANGUAGE]</mark>. The JSON example stays as it is, <code>YOUR-NAME</code> included: it shows what the dispatch sends.</p>
+<div class="code prompt"><pre><code>Write a small web service that plays a taxi game, in <mark class="ph" data-ph="language">[LANGUAGE]</mark>, with a Dockerfile.
+It listens on the port in the PORT environment variable and answers POST /move
+with status 200 and JSON. It keeps no key and calls no other service.
+
+It receives this JSON:
+{
+  "you": { "id": "v12", "name": "YOUR-NAME", "at": "station", "score": 140 },
+  "passengers": [
+    { "id": "p9", "from": "station", "to": "park", "fare": 64, "expires_in_s": 42.0 }
+  ],
+  "travel_s": { "park": 31.2, "old-town": 9.4 },
+  "rivals_at": { "station": 3 },
+  "dash": {
+    "score": 140, "rank": 2, "of": 5, "windowed": true, "points": 38,
+    "deliveries": 4, "asks": 120, "missed": 3, "why": { "timeout": 3 },
+    "latency_ms": 212.5, "cost_paid": 310,
+    "cost": { "per_min": 25, "band": "near", "factor": 1,
+              "over": false, "readable": true },
+    "recent": [ { "at": "2026-12-12T11:41:07Z", "kind": "delivery", "what": "+34" } ]
+  }
+}
+
+It may also receive other fields, such as "dash": it ignores every field it
+does not use. The ids of landmarks are the keys of "travel_s", never the ones in
+this example. The landmark the taxi stands at ("you.at") is not among them. A
+pickup works only for a passenger whose "from" is "you.at". "travel_s" is the
+real seconds from where the taxi stands; for a passenger at "you.at" the trip
+takes "travel_s[to]".
+
+It answers with one of these, and only with ids from the request it received:
+{ "action": "pickup", "passenger": "p9" }
+{ "action": "goto", "landmark": "old-town" }
+{ "action": "wait" }
+
+Answer fast: a late answer is a missed turn. Pick up the passenger with the best
+fare for the travel time. Explain the code in a few lines.</code></pre></div>
+<div class="note warn"><strong>Read the code before you deploy it</strong><p>Gemini can be wrong. Deploy only what you have read and understand.</p></div>
+<p>Put the code and the <code>Dockerfile</code> in one folder, and deploy from there:</p>
+<div class="code"><pre><code>gcloud run deploy my-taxi --source . --max-instances 1 --allow-unauthenticated</code></pre></div>
+<p>If your car is <a href="05-tune.html#private">private</a>, use <code>--no-allow-unauthenticated</code> instead, or it is public again.</p>
+
+<ul class="tasks">
+  <li class="head">Done when</li>
+  <li><label><input type="checkbox"><span>You asked one question, and decided whether to follow the answer.</span></label></li>
+</ul>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

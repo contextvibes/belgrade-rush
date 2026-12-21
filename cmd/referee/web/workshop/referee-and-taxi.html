@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>The dispatch and your taxi</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="how">
+<main class="main" id="main"><div class="content">
+<h1>The dispatch and your taxi</h1>
+<p class="lede">One service runs the game. Every taxi has a brain of its own: a separate service that the dispatch asks one
+  question, about once a second: where next? The two sides agree on that question and its answers, and on nothing else.
+  That agreement is the interface, and it is why your taxi may be written in any language, with any plan.</p>
+
+<h2 id="parts">The parts</h2>
+<p>The game has four kinds of part, and each runs in its own place. Only the dispatch talks to the taxis; the pages talk only to the dispatch.</p>
+<div class="fig">
+<svg class="map fig-wide" viewBox="0 0 760 466" role="img" aria-label="The parts of the game. In a browser: the big screen, the join page and phone view, and this guide; they read GET /state from the dispatch. The dispatch runs on the host's Cloud Run: it owns every taxi, passenger and score, and is the only part that moves a taxi. Under it runs one line, the interface: the dispatch asks with a MoveReq at POST /move, and gets a MoveResp back within 800 ms. Three kinds of brain stop on that line: the hosted-taxi service, your car on Cloud Run, and any other service on HTTPS.">
+  <defs><marker id="arrow-wide" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+  <text class="lbl" x="0" y="12">IN A BROWSER</text>
+  <rect x="1" y="22" width="238" height="64" rx="4"/><text class="ttl" x="16" y="50">Big screen</text><text class="mono" x="16" y="73">/</text>
+  <rect x="261" y="22" width="238" height="64" rx="4"/><text class="ttl" x="276" y="50">Join page, phone view</text><text class="mono" x="276" y="73">/join  /watch</text>
+  <rect x="521" y="22" width="238" height="64" rx="4"/><text class="ttl" x="536" y="50">This guide</text><text class="mono" x="536" y="73">/workshop/</text>
+  <path class="wire" d="M120 86 V106 M380 86 V106 M640 86 V106 M119 106 H641"/>
+  <path class="wire" d="M380 106 V136" marker-end="url(#arrow-wide)"/>
+  <text x="392" y="127">read <tspan class="mono">GET /state</tspan></text>
+
+  <rect class="thick" x="1.5" y="140" width="757" height="104" rx="4"/>
+  <text class="lbl" x="16" y="162">THE HOST'S CLOUD RUN</text>
+  <rect class="sq" x="16" y="176" width="10" height="10"/><text class="ttl" x="34" y="186">Dispatch</text>
+  <text x="16" y="212">Owns every taxi, passenger and score. The only part that moves a taxi.</text>
+  <text x="16" y="234">Runs the game loop, serves <tspan class="mono">/state</tspan> and the pages, and asks Google Maps for travel times.</text>
+
+  <path class="wire" d="M250 246 V304" marker-end="url(#arrow-wide)"/>
+  <path class="wire" d="M300 306 V248" marker-end="url(#arrow-wide)"/>
+  <text x="238" y="272" text-anchor="end">asks with</text><text class="mono" x="238" y="292" text-anchor="end">MoveReq</text>
+  <text x="312" y="272">answers with</text><text class="mono" x="312" y="292">MoveResp</text>
+
+  <path class="route-case" d="M8 316 H752"/>
+  <g class="legs"><path d="M8 316 H752"/></g>
+  <text class="lbl" x="620" y="294" text-anchor="end">THE INTERFACE</text>
+  <rect x="400" y="302" width="220" height="28" rx="4"/>
+  <text x="510" y="321" text-anchor="middle"><tspan class="mono">POST /move</tspan> within 800 ms</text>
+  <g class="stops"><g transform="translate(120 316)"><circle r="9"/></g><g transform="translate(380 316)"><circle r="9"/></g><g transform="translate(640 316)"><circle r="9"/></g></g>
+  <path class="wire" d="M120 325 V352 M380 325 V352 M640 325 V352"/>
+
+  <rect x="1" y="352" width="238" height="110" rx="4"/>
+  <text class="lbl" x="16" y="374">THE HOST'S CLOUD RUN</text>
+  <rect class="sq red" x="16" y="388" width="10" height="10"/><text class="ttl" x="34" y="398">Hosted-taxi service</text>
+  <text class="mono" x="16" y="424">POST /t/{id}/move</text><text x="16" y="448">Drives every phone's taxi.</text>
+  <rect x="261" y="352" width="238" height="110" rx="4"/>
+  <text class="lbl" x="276" y="374">YOUR CLOUD RUN</text>
+  <rect class="sq green" x="276" y="388" width="10" height="10"/><text class="ttl" x="294" y="398">Your car</text>
+  <text class="mono" x="276" y="424">POST /move</text><text x="276" y="448">The stock car, or your own.</text>
+  <rect class="many" x="521" y="352" width="238" height="110" rx="4"/>
+  <text class="lbl" x="536" y="374">ANYWHERE ON HTTPS</text>
+  <rect class="sq yellow" x="536" y="388" width="10" height="10"/><text class="ttl" x="554" y="398">Any other service</text>
+  <text class="mono" x="536" y="424">POST /move</text><text x="536" y="448">Any language, any plan.</text>
+</svg>
+<svg class="map fig-phone" viewBox="0 0 360 776" role="img" aria-label="The parts of the game. In a browser: the big screen, the join page and phone view, and this guide; they read GET /state from the dispatch. The dispatch runs on the host's Cloud Run: it owns every taxi, passenger and score, and is the only part that moves a taxi. Under it runs one line, the interface: the dispatch asks with a MoveReq at POST /move, and gets a MoveResp back within 800 ms. Three kinds of brain stop on that line: the hosted-taxi service, your car on Cloud Run, and any other service on HTTPS.">
+  <defs><marker id="arrow-phone" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+  <text class="lbl" x="0" y="12">IN A BROWSER</text>
+  <rect x="1" y="22" width="110" height="84" rx="4"/><text class="ttl" x="12" y="48">Big screen</text><text class="mono" x="12" y="74">/</text>
+  <rect x="125" y="22" width="110" height="84" rx="4"/><text class="ttl" x="136" y="48">Phone</text><text class="mono" x="136" y="74">/join</text><text class="mono" x="136" y="94">/watch</text>
+  <rect x="249" y="22" width="110" height="84" rx="4"/><text class="ttl" x="260" y="48">Guide</text><text class="mono" x="260" y="74">/workshop/</text>
+  <path class="wire" d="M56 106 V124 M180 106 V124 M304 106 V124 M55 124 H305"/>
+  <path class="wire" d="M180 124 V154" marker-end="url(#arrow-phone)"/>
+  <text x="192" y="145">read <tspan class="mono">GET /state</tspan></text>
+
+  <rect class="thick" x="1.5" y="158" width="357" height="150" rx="4"/>
+  <text class="lbl" x="14" y="180">THE HOST'S CLOUD RUN</text>
+  <rect class="sq" x="14" y="194" width="10" height="10"/><text class="ttl" x="32" y="204">Dispatch</text>
+  <text x="14" y="230">Owns every taxi, passenger and score.</text>
+  <text x="14" y="252">The only part that moves a taxi.</text>
+  <text x="14" y="274">Runs the game loop, serves <tspan class="mono">/state</tspan></text>
+  <text x="14" y="296">and the pages, asks Google Maps for travel times.</text>
+
+  <path class="wire" d="M150 310 V360" marker-end="url(#arrow-phone)"/>
+  <path class="wire" d="M210 362 V312" marker-end="url(#arrow-phone)"/>
+  <text x="140" y="332" text-anchor="end">asks with</text><text class="mono" x="140" y="350" text-anchor="end">MoveReq</text>
+  <text x="220" y="332">answers with</text><text class="mono" x="220" y="350">MoveResp</text>
+
+  <path class="route-case" d="M340 372 H22 V722"/>
+  <g class="legs"><path d="M340 372 H22 V722"/></g>
+  <text class="lbl" x="44" y="400">THE INTERFACE</text>
+  <text x="44" y="422"><tspan class="mono">POST /move</tspan> within 800 ms</text>
+  <g class="stops"><g transform="translate(22 490)"><circle r="9"/></g><g transform="translate(22 606)"><circle r="9"/></g><g transform="translate(22 722)"><circle r="9"/></g></g>
+  <path class="wire" d="M31 490 H44 M31 606 H44 M31 722 H44"/>
+
+  <rect x="45" y="440" width="314" height="100" rx="4"/>
+  <text class="lbl" x="58" y="460">THE HOST'S CLOUD RUN</text>
+  <rect class="sq red" x="58" y="474" width="10" height="10"/><text class="ttl" x="76" y="484">Hosted-taxi service</text>
+  <text class="mono" x="58" y="510">POST /t/{id}/move</text><text x="58" y="530">Drives every phone's taxi.</text>
+  <rect x="45" y="556" width="314" height="100" rx="4"/>
+  <text class="lbl" x="58" y="576">YOUR CLOUD RUN</text>
+  <rect class="sq green" x="58" y="590" width="10" height="10"/><text class="ttl" x="76" y="600">Your car</text>
+  <text class="mono" x="58" y="626">POST /move</text><text x="58" y="646">The stock car, or your own.</text>
+  <rect class="many" x="45" y="672" width="314" height="100" rx="4"/>
+  <text class="lbl" x="58" y="692">ANYWHERE ON HTTPS</text>
+  <rect class="sq yellow" x="58" y="706" width="10" height="10"/><text class="ttl" x="76" y="716">Any other service</text>
+  <text class="mono" x="58" y="742">POST /move</text><text x="58" y="762">Any language, any plan.</text>
+</svg>
+</div>
+<div class="table"><table>
+<thead><tr><th>Part</th><th>Runs on</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>The dispatch</td><td>The host's Cloud Run</td><td>Owns every taxi, passenger and score. Runs the game loop, moves the taxis, scores the fares, and serves <code>/state</code> and every page.
+  Asks Google Maps Platform for the streets and travel times, and reads your car's Cloud Run settings to price it.</td></tr>
+<tr><td>The hosted-taxi service</td><td>The host's Cloud Run</td><td>The dispatch's own brains, for every taxi joined from a phone. One service drives them all, at <code>POST /t/{id}/move</code>,
+  by the strategy picked on the phone: Greedy, Nearest, Random or Sleepy. It remembers nothing between turns.</td></tr>
+<tr><td>Your car</td><td>Your project's Cloud Run</td><td>A brain at an address of its own, answering <code>POST /move</code>. The stock car you deploy is one; <a href="own-car.html">a car you write</a> is another.</td></tr>
+<tr><td>The pages</td><td>A browser</td><td>The big screen at <code>/</code>, the join page at <code>/join</code>, the phone view at <code>/watch</code>, and this guide.
+  They read <code>GET /state</code> to draw the game; the join page and the phone view also join a taxi, pick its strategy and honk. They never talk to a taxi.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="turn">One turn</h2>
+<p>A turn is one question and one answer. The dispatch asks every idle taxi in turn, all through the game.</p>
+<div class="fig turn">
+<svg class="map" viewBox="0 0 360 380" role="img" aria-label="One turn, as two lines down the page: the dispatch and a taxi's brain. 1, the dispatch finds the taxi idle. 2, it sends POST /move with a MoveReq. 3, within 800 ms the brain answers with a MoveResp: pickup, goto or wait. 4, the dispatch drives the taxi along the streets for the travel time. 5, it arrives, the fare is scored, and the taxi is idle again.">
+  <defs><marker id="arrow-turn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+  <rect class="thick" x="1.5" y="1.5" width="117" height="40" rx="4"/><text class="ttl" x="60" y="27" text-anchor="middle">Dispatch</text>
+  <rect x="241" y="1" width="118" height="41" rx="4"/><text class="ttl" x="300" y="27" text-anchor="middle">Taxi's brain</text>
+  <path class="life" d="M60 44 V372 M300 44 V372"/>
+  <text x="84" y="83">Is this taxi idle?</text>
+  <path class="wire" d="M74 130 H298" marker-end="url(#arrow-turn)"/>
+  <text class="mono" x="186" y="120" text-anchor="middle">POST /move</text>
+  <text class="mono" x="186" y="150" text-anchor="middle">MoveReq</text>
+  <text x="180" y="176" text-anchor="middle">within 800 ms</text>
+  <path class="wire" d="M286 206 H62" marker-end="url(#arrow-turn)"/>
+  <text class="mono" x="174" y="196" text-anchor="middle">MoveResp</text>
+  <text x="174" y="226" text-anchor="middle">pickup, goto or wait</text>
+  <path class="route-case" d="M60 262 V336"/>
+  <g class="legs"><path d="M60 262 V336"/></g>
+  <text x="84" y="267">Drives it along the streets</text>
+  <text x="84" y="287">for the travel time.</text>
+  <text x="84" y="341">Arrives: the fare is scored.</text>
+  <text x="84" y="361">Idle again, so asked again.</text>
+  <g class="stops">
+    <g transform="translate(60 78)"><circle r="13"/><text y="5">1</text></g>
+    <g transform="translate(60 130)"><circle r="13"/><text y="5">2</text></g>
+    <g transform="translate(300 206)"><circle r="13"/><text y="5">3</text></g>
+    <g transform="translate(60 262)"><circle r="13"/><text y="5">4</text></g>
+    <g transform="translate(60 336)"><circle r="13"/><text y="5">5</text></g>
+  </g>
+</svg>
+<ol>
+  <li>Four times a second, the dispatch's loop looks at every taxi. One that is driving, still answering, or was asked less than a second ago is left alone.</li>
+  <li>Any other taxi is asked: the dispatch sends <code>POST &lt;url&gt;/move</code> with a <code>MoveReq</code>. It holds <code>you</code> (the taxi, where it is, its score),
+    <code>passengers</code> (who waits where, for what fare, for how long), <code>travel_s</code> (the seconds to every other landmark, with traffic now) and <code>rivals_at</code> (the idle taxis at each landmark).</li>
+  <li>The brain answers with a <code>MoveResp</code>, within 800 ms. Its <code>action</code> is one of three: <code>pickup</code> a passenger waiting here, <code>goto</code> another landmark, or <code>wait</code> until it is asked again.</li>
+  <li>The dispatch checks the answer against the game it holds, then drives the taxi along the streets for the travel time. Answers are taken in the order they arrive, so of two taxis after one passenger, the faster answer wins.</li>
+  <li>When the taxi arrives with a passenger, the dispatch adds the fare to its score. The taxi is idle again, and the loop asks it again.</li>
+</ol>
+</div>
+<div class="note warn"><strong>A missed turn</strong>
+  <p>An answer after 800 ms, or one that is not a <code>200</code> with JSON, is a <a class="term" href="glossary.html#missed-turn">missed turn</a>: the taxi stands still and is asked again about a second later.
+    It costs time, not points. An answer the dispatch cannot carry out, such as a pickup of a passenger another taxi has just taken, also leaves the taxi where it is.</p></div>
+
+<h2 id="interface">The interface: one question, every taxi</h2>
+<p>The dispatch does not know what your taxi is. It does not know the language it is written in, who wrote it, or how it decides.
+  It knows one address, and one agreement about what goes to that address and what comes back.</p>
+<div class="table"><table>
+<thead><tr><th>The dispatch counts on</th><th>The dispatch never asks</th></tr></thead>
+<tbody>
+<tr><td>A <code>POST</code> to <code>/move</code> at your address</td><td>The language: Go, Python, JavaScript or any other</td></tr>
+<tr><td>A body of JSON shaped like <code>MoveReq</code></td><td>The plan, or whether there is one</td></tr>
+<tr><td>A <code>200</code> with JSON shaped like <code>MoveResp</code></td><td>What the service remembers between turns</td></tr>
+<tr><td>The answer within 800 ms</td><td>Who wrote it: you, the host, or Gemini</td></tr>
+</tbody>
+</table></div>
+<p>In software, an agreement like this is called an <strong>interface</strong>: what goes in, what comes out, and the rules around it, such as the time allowed.
+  Each side may change anything behind it, as long as it keeps the agreement.</p>
+<p>A wall socket is one. A kettle and a phone charger look nothing alike inside, and both work in any socket, because both keep to its shape and its voltage.
+  The socket does not care what is plugged in, and the kettle does not care which power station is behind the wall.</p>
+
+<h3>Three brains, one interface</h3>
+<p>Every taxi on the big screen is driven through the same agreement:</p>
+<ul>
+  <li><strong>The hosted-taxi service</strong> is written in Go and knows four strategies. One service answers for every phone's taxi.</li>
+  <li><strong>The stock car</strong> is written in Go too, with one strategy, Greedy, at an address of your own.</li>
+  <li><strong>Your own car</strong> is whatever you write, as long as it answers.</li>
+</ul>
+<p>That is why a strategy can change without the dispatch changing. Pick Nearest on your phone, and the hosted service answers the next turn in a new way; the dispatch asks the same question as before.
+  Deploy a new revision of your car, and the code behind your address is new; the dispatch sees only the answers.</p>
+<p>One difference sits on the dispatch's side of the line: a hosted taxi's request also carries <code>settings</code>, the strategy picked on the phone, because the hosted service keeps nothing of its own.
+  A car at its own address never gets them; it decides for itself.</p>
+<p>A car at its own address gets one more field, <code>dash</code>: its own row, which is its score, its place among the cars at their own addresses, its running cost, and the answers the dispatch could not use. The stock car shows it on its own page. A brain may ignore it, and it never changes a move.</p>
+
+<h3>A brain proposes, the dispatch decides</h3>
+<p>A brain never moves its taxi and never touches a score. It only answers. The dispatch checks every answer against the game it alone holds, and a move that cannot be made is not made.
+  So no brain can cheat, and a bug in one brain cannot break the game for the others.</p>
+<p>Ready to write one? <a href="own-car.html">Write your own car</a> has the full request, every answer, and how to put a brain of your own on Cloud Run.</p>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

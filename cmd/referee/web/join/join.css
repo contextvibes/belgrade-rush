@@ -1,0 +1,103 @@
+/* The join page: one column, a phone first. Every colour, type size, space and size comes from
+   /tokens.css; this file holds none of its own (cmd/referee/site_test.go checks that). The rules:
+   docs/style-guide.md. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: var(--t-3)/var(--lh-body) var(--font-body); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: var(--b-3) solid var(--blue); outline-offset: var(--b-2); border-radius: var(--r-1); }
+
+.join { max-width: var(--content); margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
+.eyebrow { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: var(--s-2); }
+h1 { font: 700 var(--t-6)/var(--lh-head) var(--font-display); letter-spacing: -0.02em; margin-bottom: var(--s-4); }
+.lede { font-size: var(--t-4); line-height: var(--lh-snug); color: var(--ink-2); max-width: var(--measure); margin-bottom: var(--s-5); }
+
+label { display: block; margin: var(--s-4) 0 var(--s-1); font: 500 var(--t-2)/var(--lh-snug) var(--font-body); }
+input { display: block; width: 100%; padding: var(--s-3) var(--s-4); background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line); border-radius: var(--r-1);
+  font: var(--t-4)/var(--lh-snug) var(--font-body); }
+input:focus-visible { border-color: var(--blue); }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); padding: var(--s-3) var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-1); }
+.pick output { flex: 1 1 auto; min-width: 0; font: 500 var(--t-5)/var(--lh-head) var(--font-body); overflow-wrap: anywhere; }
+.hint { margin-top: var(--s-1); font-size: var(--t-2); line-height: var(--lh-snug); color: var(--ink-2); max-width: var(--measure); }
+
+.again { margin: var(--s-4) 0; padding: 0 var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-1); }
+/* the folded part opens like a fix in the guide: a plus that turns to a minus, not the browser's own triangle;
+   the mark is not read aloud (the second content line gives it an empty spoken text; a browser that does not
+   know that form keeps the first), the browser says open or closed itself */
+.again summary { position: relative; padding: var(--s-3) 0 var(--s-3) var(--s-5); cursor: pointer; font-weight: 500; list-style: none; }
+.again summary::-webkit-details-marker { display: none; }
+.again summary::before { content: '+'; content: '+' / ''; position: absolute; left: 0; color: var(--ink-2); }
+.again[open] summary::before { content: '\2212'; content: '\2212' / ''; }
+.again > div { padding-top: var(--s-1); }
+
+.msg { min-height: var(--s-5); margin: var(--s-4) 0 var(--s-2); font-size: var(--t-2); line-height: var(--lh-snug); font-weight: 500; color: var(--ink); }
+.msg:empty { margin: 0; min-height: 0; }
+.msg[data-state=bad] { padding-left: var(--s-3); border-left: var(--s-1) solid var(--red); }
+.msg[data-state=ok] { padding-left: var(--s-3); border-left: var(--s-1) solid var(--green); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--s-7); padding: var(--s-3) var(--s-5); border: 0; border-radius: var(--r-1);
+  background: var(--action); color: var(--on-action); font-size: var(--t-3); font-weight: 500; text-decoration: none; }
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+form .btn { width: 100%; }
+.quiet { display: inline-flex; align-items: center; min-height: var(--s-7); background: none; border: 0; font-size: var(--t-2); font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: var(--s-1); }
+.quiet:hover { color: var(--ink); }
+.link { margin-top: var(--s-5); padding: var(--s-2) 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-5); }
+/* The next step after joining: above the driving options, with its button. */
+.next { margin-bottom: var(--s-3); font-size: var(--t-3); line-height: var(--lh-snug); }
+#taxi > .row { margin-bottom: var(--s-5); }
+
+#gone, #events { margin-bottom: var(--s-5); }
+.card { margin: 0 0 var(--s-5); padding: var(--s-5); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-2); }
+.card dt { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.card dd { margin: var(--s-1) 0 var(--s-4); overflow-wrap: anywhere; }
+.card dd:last-child { margin-bottom: 0; }
+/* The taxi's card: two figures side by side, and the laptop's way in under them. */
+.tally dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin: 0; }
+.tally dd { margin-bottom: 0; font-variant-numeric: tabular-nums; }
+.tally .hint { margin: var(--s-4) 0 0; }
+.big { font: 500 var(--t-5)/var(--lh-head) var(--font-body); }
+.token { display: block; padding: var(--s-3) var(--s-4); background: var(--panel); color: var(--panel-ink); border: var(--b-1) solid var(--panel-line); border-radius: var(--r-1);
+  font: 400 var(--t-3)/var(--lh-snug) var(--font-mono); overflow-wrap: anywhere; user-select: all; }
+
+.note { margin: var(--s-5) 0 0; padding: var(--s-4) var(--s-5); background: var(--surface); border: var(--b-1) solid var(--line); border-left: var(--s-1) solid var(--red); border-radius: var(--r-1); }
+.note strong { display: block; margin-bottom: var(--s-1); font: 700 var(--t-3)/var(--lh-head) var(--font-display); }
+.note p { font-size: var(--t-2); line-height: var(--lh-snug); color: var(--ink-2); }
+/* The other way in: a note at the top of the form, with a blue edge, not the token's red. */
+.note.info { margin: 0 0 var(--s-5); border-left-color: var(--blue); }
+.note a { color: var(--ink); }
+
+/* The strategy picker: four choices, each a name and one sentence; shared with /watch (watch.css). */
+.drive { margin: 0 0 var(--s-5); padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-2); }
+.drive legend { padding: 0 var(--s-2); font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.drive label { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); align-items: baseline; margin: 0; padding: var(--s-2) 0; font: var(--t-3)/var(--lh-snug) var(--font-body); cursor: pointer; }
+.drive input { display: inline-block; width: var(--s-4); height: var(--s-4); margin: 0; padding: 0; border: 0; accent-color: var(--blue); }
+.drive b { font-weight: 700; }
+.drive small { grid-column: 2; font-size: var(--t-2); color: var(--ink-2); }
+.drive:disabled label { cursor: progress; }
+
+/* The Honk button: the width of the column, under the picker; shared with /watch (watch.css). */
+.honk { margin: 0 0 var(--s-5); }
+.honk .btn { width: 100%; }
+.honk .msg { margin: var(--s-2) 0 0; }
+
+/* A laptop's three ways: one card each, the whole card the button, a name and one line. */
+.ways { display: grid; gap: var(--s-4); }
+.way { display: block; width: 100%; padding: var(--s-4) var(--s-5); text-align: left; background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line); border-left: var(--s-1) solid var(--blue); border-radius: var(--r-1); text-decoration: none; }
+.way:hover { border-color: var(--ink); }
+.way b { display: block; font: 700 var(--t-4)/var(--lh-head) var(--font-display); }
+.way small { display: block; margin-top: var(--s-1); font-size: var(--t-2); line-height: var(--lh-snug); color: var(--ink-2); }
+/* The QR code of the join page: dark on light in any theme, as on the big screen, so a phone reads it. */
+.code-box { display: inline-block; margin-bottom: var(--s-3); border-radius: var(--r-1); }
+#join-qr { display: block; width: calc(var(--s-8) * 3); height: calc(var(--s-8) * 3); border-radius: var(--r-1); shape-rendering: crispEdges; }
+#join-qr .q-ground { fill: var(--paper); } #join-qr .q-dark { fill: var(--on-accent); }
+#join-link { overflow-wrap: anywhere; font-family: var(--font-mono); }
+#by-own .btn { margin-bottom: var(--s-2); }
+
+@media (min-width: 641px) {
+  .join { padding-top: var(--s-7); }
+  form .btn { width: auto; }
+}

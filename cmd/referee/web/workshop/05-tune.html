@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>5. Trade cheap, fast and good</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="tune">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>Trade cheap, fast and good</h1>
+<p class="lede">Now play. Choose one lever, change it, and watch your score. The dispatch asks your car one request at a time,
+  so a smaller service is better than a bigger one. Change one thing at a time, or you will not know which one helped.</p>
+
+<h2>The levers</h2>
+<div class="table"><table>
+  <tr><th>Lever</th><th>Gives you</th><th>Costs you</th></tr>
+  <tr><td>Less CPU, memory or fewer instances</td><td>Fewer points to pay every minute</td><td>Little, for a car that only calculates: one instance answers every request. A very small CPU may answer later</td></tr>
+  <tr><td>A farther region</td><td>Cheaper resources</td><td>Every answer travels further. A faster car may take a passenger first<span data-if="speed">, and each fare pays less</span></td></tr>
+  <tr><td><a href="#private">A private car</a></td><td>1.5 times each fare</td><td>Two commands, and a few minutes of waiting</td></tr>
+  <tr><td><a href="own-car.html">A smarter car</a></td><td>Less driving without a fare</td><td>Your own code</td></tr>
+</table></div>
+<p>An answer after 800 ms is a <a class="term" href="glossary.html#missed-turn">missed turn</a>: it costs about a second of waiting, and no points.
+  One registration is one taxi with a score of its own, and one address gets one taxi: a second name at the same address is refused with <code>409</code>, so register a car with its own address.</p>
+<p data-if="speed">A fast answer earns more: each fare is multiplied by <span data-fill="speed">a speed factor</span>. That factor never goes below <span data-fill="speedFloor">a floor</span>.
+  It uses the answer time under <a href="#car">Is my car answering?</a>, which is smoothed over your last answers.</p>
+
+<h2>Change one setting</h2>
+<div class="code"><pre><code>gcloud run services update my-taxi --cpu 0.5 --memory 256Mi --concurrency 1</code></pre></div>
+<p>This is one step down in size: 12.5 points a minute in <code>europe-west4</code>, against 25 for the stock car. The three flags go together, because below 1 vCPU
+  Cloud Run takes one request at a time. That is enough: the dispatch asks one at a time. A very small CPU may answer later; we have not measured it, so look at your answer time.</p>
+<p>If Cloud Run refuses it over the execution environment, add <code>--execution-environment gen1</code>. This puts the stock size back:</p>
+<div class="code"><pre><code>gcloud run services update my-taxi --cpu 1 --memory 512Mi --concurrency 80</code></pre></div>
+<p>Each update makes a new <a class="term" href="glossary.html#revision">revision</a>. Cloud Run moves traffic to it once it answers, so your taxi keeps driving.</p>
+<div class="note info"><strong>What the dispatch charges</strong><p>Every minute: 20 points a vCPU and 10 a GiB of memory, times your maximum instances.
+  That is the price in <code>europe-west4</code>. Other <code>europe-</code> regions pay 0.75 of it, the rest of the world 0.5. Your score never goes below zero.</p>
+  <p>Above 2 vCPU, 2 GiB or 3 instances, your fares add nothing and you still pay. A service the dispatch cannot read pays as if it were at that ceiling: 180 points a minute in <code>europe-west4</code>. So does a car that is not on <code>.run.app</code>, since the dispatch cannot read it either.</p></div>
+<div class="note tip"><strong>Keep a slow start away</strong><p>A new <a class="term" href="glossary.html#instance">instance</a> answers its first request slowly: a <a class="term" href="glossary.html#cold-start">cold start</a>. <code>--min-instances 1</code> keeps one warm. It costs credit, not points: the dispatch charges for your maximum instances, not your minimum.</p></div>
+
+<h2 id="private">Make your car private</h2>
+<p>A private car answers only the dispatch. Once the dispatch has proven that, each fare is worth 1.5 times as much, and a lock stands beside your name on the big screen.
+  This is for a car on Cloud Run that you registered with the address from <a href="03-deploy.html">step 3</a>. Nobody has tried it from an attendee's own project yet.</p>
+<p><b>First let the dispatch in.</b> This grants it the right to call your car:</p>
+<div class="code"><pre><code>gcloud run services add-iam-policy-binding my-taxi \
+  --member "serviceAccount:{{refereeSa}}" \
+  --role roles/run.invoker</code></pre></div>
+<p><b>Wait two minutes.</b> A grant takes about that long to work, sometimes seven or more. Close the door too early, and your car misses its turns until the grant works.</p>
+<p><b>Then close the door to everyone else:</b></p>
+<div class="code"><pre><code>gcloud run services remove-iam-policy-binding my-taxi \
+  --member allUsers \
+  --role roles/run.invoker</code></pre></div>
+<p>Keep the <code>roles/run.viewer</code> grant from step 3: the dispatch needs it to see that your car is private. It looks every 3 minutes, so the lock can take a few minutes to appear.</p>
+<div class="note warn"><strong>To go back</strong><p>If your taxi has stood still for ten minutes and its missed turns go up, or you want it public again, open it to everyone:</p>
+<div class="code"><pre><code>gcloud run services add-iam-policy-binding my-taxi \
+  --member allUsers \
+  --role roles/run.invoker</code></pre></div>
+<p>A later deploy with <code>--allow-unauthenticated</code> opens it too: use <code>--no-allow-unauthenticated</code> there. A move to another region makes a new service, which needs both grants again, and its new address registered with your token.</p></div>
+
+<ul class="tasks">
+  <li class="head">Done when</li>
+  <li><label><input type="checkbox"><span>You changed one setting and the update finished.</span></label></li>
+  <li><label><input type="checkbox"><span>You checked your score and missed turns before and after.</span></label></li>
+</ul>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

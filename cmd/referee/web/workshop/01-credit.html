@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>1. Claim your credit</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="credit">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>Claim your credit</h1>
+<p class="lede">What you build today runs in your own Google Cloud project, paid from a credit for this event.
+  You claim it first, because it can take a few minutes to arrive.</p>
+
+<h2>Have ready</h2>
+<ul>
+  <li>A personal Gmail account, not a company one, and the only account signed in. A private window works.</li>
+  <li>Your phone, to scan a check code.</li>
+  <li>A Google Developer Program profile. You can make one before the day; if you have none, the claim page helps you make it.</li>
+</ul>
+<div class="note tip" id="hosted"><strong>No personal Gmail, phone or profile?</strong><p>Take a hosted taxi: scan the QR code on the big screen, or open <a href="../join">the join page</a> and type the join code from the big screen. No account, no credit. Anyone may, at any time.</p></div>
+
+<h2>Claim it</h2>
+<div class="note warn"><strong>Claim at your start, not before</strong><p>The credit must be used before it expires. <span data-if="creditLasts">Your credit lasts <span data-fill="creditLasts">a set time</span> from when you claim it. The claim page says when yours ends.</span>
+  <span data-unless="creditLasts">The claim page says when yours ends.</span></p></div>
+<div data-if="creditUrl">
+  <p>This is the claim link. It opens in a new tab, so this page stays open:</p>
+  <p><a data-fill="creditUrl" href="#" target="_blank" rel="noopener">claim link</a></p>
+  <div class="note stop"><strong>Do not pass the claim link on</strong><p>It is for the people in this room. Putting it on social media is not allowed.</p></div>
+</div>
+<p data-unless="creditUrl">The host gives you the claim link in the room.</p>
+<ol>
+  <li>Open the claim link. You see <b>Claim Your Benefit</b>. <span data-if="creditOpens">The claim window opens <span data-fill="creditOpens">when the host says so</span>; <b>Claim Credit</b> works from then.</span>
+    <span data-unless="creditOpens">The claim window may not be open yet; <b>Claim Credit</b> works only once it is.</span>
+    <span id="claim-fallback">If <b>Claim Credit</b> does not work yet, do <a href="02-setup.html">step 2</a> first and come back.</span></li>
+  <li>Press <b>Claim Credit</b>.</li>
+  <li>No Google Developer Program profile yet? You get a form. Fill it in and press <b>Create Profile</b>. Read the ticked boxes first: one makes your profile public, one signs you up for emails.
+    With a profile, you skip this form.</li>
+  <li>You see <b>Scan to Verify You're Human</b>. Scan the QR code on the page with your phone.</li>
+  <li>You see <b>Successfully claimed your event credit!</b> The same page says when your credit expires. The claim may also make a project for you. Ignore it: make your own in <a href="02-setup.html">step 2</a>.</li>
+  <li>Now or later: press <b>Open Billing Account</b> to see the credit. New to Google Cloud? You are asked to pick a country and accept the terms.</li>
+</ol>
+
+<h2>While you wait</h2>
+<p>The credit can take up to five minutes to show. Go on to <a href="02-setup.html">step 2</a> and make your project; you link it to the credit once the credit shows.</p>
+
+<ul class="tasks">
+  <li class="head">Done when</li>
+  <li><label><input type="checkbox"><span>The claim page says the credit is claimed.</span></label></li>
+  <li><label><input type="checkbox"><span>You know when it expires.</span></label></li>
+</ul>
+
+<h2>If something's off</h2>
+<details class="fix"><summary>"This event credit claim window has not opened yet"</summary><div>
+  <p>The credit cannot be claimed yet. <span data-if="creditOpens">The claim window opens <span data-fill="creditOpens">when the host says so</span>.</span> Wait for the room's word, then open the claim link again. Meanwhile, <a href="#hosted">take a hosted taxi</a>.</p></div></details>
+<details class="fix"><summary>I cannot claim with a Workspace account</summary><div>
+  <p>Switch to a personal Google account in your browser. None? <a href="#hosted">Take a hosted taxi</a>.</p></div></details>
+<details class="fix"><summary>"Account Ineligible"</summary><div>
+  <p>Try claiming with a different personal Google account. None? <a href="#hosted">Take a hosted taxi</a>.</p></div></details>
+<details class="fix"><summary>"Recaptcha/MoDAC Verification Failed"</summary><div>
+  <p>Refresh the page and try again, switch to another account, or try another device.</p></div></details>
+<details class="fix"><summary>Claimed, but no credit in Billing</summary><div>
+  <p>Wait five minutes, and make your project in <a href="02-setup.html">step 2</a> first. Still nothing? <a href="#hosted">Take a hosted taxi</a>.</p></div></details>
+<details class="fix"><summary>"No credits available for this event"</summary><div>
+  <p>Tell the workshop's host about this error.</p></div></details>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

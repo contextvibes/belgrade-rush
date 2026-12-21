@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Watch</title>
+<!-- The card comes first on a slow network: the fonts and the ask form's style
+     load after the first paint, and the system font stands in until they are here. -->
+<link rel="stylesheet" href="/fonts/fonts.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="/fonts/fonts.css"></noscript>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/watch/watch.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="game">City Rush</h1>
+  <!-- The countdown to lunch (/clock.js): the referee keeps it, so this shows what the big screen shows. -->
+  <p class="session" aria-label="The countdown to lunch"><b id="session-clock" role="timer" data-lunch></b></p>
+  <p id="live" class="live" data-state="wait" role="status">Connecting</p>
+</header>
+<!-- The host console: only in a browser given the host key (/watch#host=...), and
+     then the game view below is hidden (/watch/questions.js). Light, whatever the device's scheme
+     (data-theme="day"), and read at arm's length while presenting: the live line and the countdown
+     to lunch large in a bar that stays at the top, the lunch control behind a deliberate tap, then
+     the questions (/watch/questions.js fills them; /watch/questions.css), Keep screen on at the foot. -->
+<div id="host-view" class="host-view" data-theme="day">
+  <div id="clock-host" class="host-bar" hidden>
+    <p id="host-live" class="host-live" role="status" hidden></p>
+    <b class="host-lunch" role="timer" data-lunch></b>
+    <button class="host-open" type="button" aria-expanded="false" aria-controls="lunch-moves">Change lunch</button>
+    <span class="clock-at"></span>
+    <div id="lunch-moves" class="lunch-moves" hidden>
+      <button class="btn" type="button" data-move="earlier">−5 min</button>
+      <button class="btn" type="button" data-move="later">+5 min</button>
+      <button class="btn" type="button" data-move="reset">Back to the set time</button>
+    </div>
+    <span class="clock-said" role="status"></span>
+  </div>
+  <section id="questions-host" class="q-host" aria-label="Questions from the room" hidden></section>
+  <!-- Keep the phone awake while the host presents: questions.js, with the host key only. -->
+  <div class="host-foot">
+    <label class="host-wake" id="host-wake" hidden><input type="checkbox" role="switch" checked> Keep screen on</label>
+    <span class="host-wake-note" id="host-wake-note" hidden>Screen may lock: set Auto-Lock to Never</span>
+  </div>
+  <!-- Clear the game: set apart at the very foot, behind a confirm that names the count. questions.js. -->
+  <section class="host-clear" id="host-clear" aria-label="Clear the game" hidden>
+    <button class="clear-open" id="clear-open" type="button">Clear the game</button>
+    <div class="clear-ask" id="clear-ask" hidden>
+      <p class="clear-q" id="clear-q" role="alert"></p>
+      <div class="clear-moves">
+        <button class="clear-yes" id="clear-yes" type="button">Remove them</button>
+        <button class="clear-no" id="clear-no" type="button">Keep them</button>
+      </div>
+    </div>
+    <p class="clear-said" id="clear-said" role="status"></p>
+  </section>
+</div>
+
+<main>
+  <!-- Your taxi: found from the name /join kept in this browser. #you-notes is where a line
+       about this taxi goes: the lock, the cost, the band and the ceiling. -->
+  <section class="you" id="you" aria-label="Your taxi">
+    <p class="label">Your taxi</p>
+    <p class="big" id="you-name">Looking for your taxi</p>
+    <dl class="figs" id="you-figs" hidden>
+      <div><dt>Place</dt><dd id="you-rank"></dd></div>
+      <div><dt id="you-score-head">Score</dt><dd id="you-score"></dd></div>
+      <div><dt>Fares</dt><dd id="you-fares"></dd></div>
+    </dl>
+    <p class="state" id="you-state"></p>
+    <!-- The game cannot read your car: the dispatch's read was refused,
+         most likely for want of the run.viewer grant, so the car pays as if at the ceiling. The box
+         holds the guide's command (03-deploy.html, "Let the dispatch read your settings") and goes at the
+         first read that answers. -->
+    <div class="nogrant" id="nogrant" role="alert" hidden>
+      <p class="nogrant-head">The game cannot read your car</p>
+      <p class="nogrant-how" id="nogrant-how"></p>
+      <pre><code id="nogrant-cmd"></code></pre>
+      <p class="nogrant-tip">Use your own service name if it is not <code>my-taxi</code>. The dispatch reads your car again within a few minutes, and this box goes when it can.</p>
+    </div>
+    <!-- The trip card: the leg under way, from /state's
+         eta_s and leg_s; the pop on each delivery; and the rush nudge ("Rush nudge", the same day). -->
+    <div class="trip" id="trip" hidden>
+      <div class="leg" id="trip-bar" role="progressbar" aria-label="This leg" aria-valuemin="0" aria-valuemax="100"><i id="trip-fill"></i></div>
+      <p class="eta" id="trip-eta"></p>
+    </div>
+    <p class="pop" id="pop" role="status" aria-live="polite" hidden></p>
+    <!-- The Honk button: for your own hosted taxi, first under the card, so it is in reach on a phone. -->
+    <div id="honk" class="honk" hidden></div>
+    <!-- Ask the host, next to the Honk button: the button is added beside Honk by
+         watch.js; it opens /join/ask.js's form here, which posts to /ask as the join page does. -->
+    <div id="ask-panel" class="ask-panel" hidden><div id="ask" hidden></div><button class="quiet" type="button" id="ask-cancel">Cancel</button></div>
+    <p class="msg" id="ask-done" role="status" data-state="ok" hidden>Question sent. The host reads it first.</p>
+    <div class="row">
+      <button class="btn" type="button" id="find" hidden>Find on the map</button>
+      <a class="quiet" id="join" href="/join" hidden>Join the game</a>
+    </div>
+  </section>
+
+  <section class="mapbox" aria-label="The map">
+    <div id="map"></div>
+    <p id="rush" class="rush" role="status" aria-live="polite" hidden></p>
+    <!-- "Follow my taxi": keeps the map on your taxi. -->
+    <button class="follow" id="follow" type="button" aria-pressed="false" hidden>Follow my taxi</button>
+    <p id="err" role="alert" hidden></p>
+  </section>
+
+  <!-- Under the map, for your own taxi: the rush nudge, what your score means, how the taxi drives and
+       what each choice did. The card above holds what a phone needs on its first screen. -->
+  <section class="you more" id="you-more" aria-label="Your taxi, more">
+    <div class="nudge" id="nudge" role="status" hidden>
+      <p class="nudge-head" id="nudge-head"></p>
+      <p class="nudge-how" id="nudge-how"></p>
+      <p class="nudge-tip" id="nudge-tip"></p>
+    </div>
+    <ul class="notes" id="you-notes"></ul>
+    <!-- How your hosted taxi drives: only for a hosted taxi this browser holds the token of. -->
+    <div id="drive" hidden></div>
+    <!-- The strategy lab: what each choice did, from the /state this page reads. -->
+    <div id="lab" class="lab" hidden></div>
+  </section>
+
+  <section class="board" aria-label="The leaderboard">
+    <p class="label head" id="board-head">Cloud Run cars</p>
+    <table>
+      <thead><tr><th scope="col">#</th><th scope="col">Car</th><th scope="col" id="score-head">Score</th><th scope="col">Fares</th></tr></thead>
+      <tbody id="board"></tbody>
+    </table>
+    <p class="count" id="count"></p>
+  </section>
+
+  <!-- #foot-notes is where a line about every taxi goes: what the lock means. -->
+  <footer id="foot">
+    <p id="foot-notes"></p>
+    <p id="foot-cost"></p>
+    <p id="notes"></p>
+    <p id="timing" hidden></p>
+    <!-- Parking (park.go): its own element, text fixed, so a rework of this page can keep or move it whole. -->
+    <p id="park-note" class="park-note">A taxi parks after 5 minutes away and comes back when this page is opened.</p>
+  </footer>
+</main>
+<script src="/workshop/config.js"></script>
+<script src="/clock.js"></script>
+<script src="/watch/questions.js"></script>
+<script src="/join/hosted.js"></script>
+<script src="/watch/watch.js"></script>
+</body>
+</html>

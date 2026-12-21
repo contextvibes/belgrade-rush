@@ -1,0 +1,20 @@
+/* The host's questions on the big screen: a queue over the map, at
+   the foot, so the honk keeps the top. The first added large; the next small beneath it, under a
+   count. Values from /tokens.css only. */
+#question { position: absolute; bottom: var(--s-6); left: 0; right: var(--side); z-index: 5; width: max-content; max-width: calc(100% - var(--side) - 2 * var(--s-6)); margin: 0 auto; padding: var(--s-4) var(--s-6);
+  background: var(--surface); color: var(--ink); border: var(--b-3) solid var(--action); border-radius: var(--r-3); box-shadow: var(--shadow-card); overflow-wrap: anywhere; }
+#question .q-first { font: 500 var(--t-6)/var(--lh-head) var(--font-body); }
+#question b { font-family: var(--font-display); font-weight: 700; }
+#question .q-more { margin-top: var(--s-3); padding-top: var(--s-3); border-top: var(--b-1) solid var(--line); font: 500 var(--t-3)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+#question .q-next { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-1); font: 500 var(--t-4)/var(--lh-snug) var(--font-body); color: var(--ink-2); }
+#question .q-next li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60ch; }
+#question[hidden] { display: none; }
+/* A 1280 x 720 screen (fix-host.spec.js): the panel was a third of the map's height and
+   covered the lowest stops. Smaller type, the first at most two lines, two next ones, tighter box: about a fifth of the height. */
+@media (max-width: 1500px), (max-height: 800px) {
+  #question { bottom: var(--s-3); padding: var(--s-2) var(--s-4); border-width: var(--b-2); }
+  #question .q-first { font-size: var(--t-5); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #question .q-more { margin-top: var(--s-1); padding-top: var(--s-1); font-size: var(--t-2); }
+  #question .q-next { margin-top: var(--s-1); gap: 0; font-size: var(--t-3); }
+  #question .q-next li:nth-child(n+3) { display: none; }
+}

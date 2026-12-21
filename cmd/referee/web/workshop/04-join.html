@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>4. Join the game</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="join">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>Join the game</h1>
+<p class="lede">Register your car with the <a class="term" href="glossary.html#referee">dispatch</a>. From then on, the dispatch asks your service for a move about once a second,
+  and your taxi appears on the big screen.</p>
+
+<h2>Register</h2>
+<p>The dispatch gives your taxi its name, so every name on the big screen is fit to show. This asks for a name and registers your car with it. Copy it as it is and paste it.
+  <span data-if="codeKnown">The join code is already in it: it came with the address you opened from the big screen. Press Enter to join with the name it shows.</span>
+  <span data-unless="codeKnown">It asks for the join code at the foot of the big screen: type it when it asks. The code is case-sensitive. Cannot see the big screen? Ask the host to read it out. Open the laptop address on the big screen, the one with <code>/w/</code>, and the code is filled in for you.</span></p>
+<p><b>First check:</b> <code>echo $CAR_URL</code> must print your car's address. Empty? Run the <code>CAR_URL=…</code> block of <a href="03-deploy.html">step 3</a> again, in this terminal, before you register.</p>
+<p data-if="events">The game records your taxi's moves under its game name: its answer times, its fares and what it pays.</p>
+<div class="code"><pre><code>NAME=$(curl -s {{referee}}/name); echo "$NAME"
+{
+  printf 'Join code: '; read -r CODE
+  if [ -z "$CODE" ]; then
+    echo 'Nothing sent. Run it all again for another name.'
+  else
+    curl -s {{referee}}/register \
+      -H 'Content-Type: application/json' \
+      -d '{"name":"'"$NAME"'","url":"'"$CAR_URL"'","code":"'"$CODE"'"}'
+  fi
+}</code></pre></div>
+<p>For another name, <span data-unless="codeKnown">press Enter in place of the code</span><span data-if="codeKnown">type <code>n</code></span>: nothing is sent. Then run it all again. The answer looks like this:</p>
+<div class="code out"><pre><code>{"id":"v12","name":"Quick Otter","token":"9f2c…"}</code></pre></div>
+<div class="note stop"><strong>Save the token</strong><p>It proves the car is yours. You need it to register again after a redeploy, and nobody can take your name without it.</p></div>
+
+<h2>Find your taxi</h2>
+<p>Look for your name on the big screen. Then ask the dispatch directly: type your name, as it was printed above, under <a href="#car">Is my car answering?</a> on this page.</p>
+<p>And look at your own traffic: the requests arriving at your service, as your service sees them.</p>
+<div class="code"><pre><code>gcloud run services logs read my-taxi --limit 20</code></pre></div>
+
+<ul class="tasks">
+  <li class="head">Done when</li>
+  <li><label><input type="checkbox"><span>The register call answered with an <code>id</code> and a <code>token</code>, and the token is saved.</span></label></li>
+  <li><label><input type="checkbox"><span>The car check says <b>Answering in time</b>.</span></label></li>
+  <li><label><input type="checkbox"><span>You found your taxi on the big screen.</span></label></li>
+</ul>
+
+<h2>If something's off</h2>
+<details class="fix"><summary><code>403</code>: wrong or missing join code</summary><div><p>Run the block again, and type the code as it stands at the foot of the big screen. It is case-sensitive.<span data-if="codeKnown"> The code in the block came from the address you opened: open the laptop address on the big screen again, then this page.</span></p></div></details>
+<details class="fix"><summary><code>400</code>: the name is not one the dispatch offered</summary><div><p>Only a name from <code>/name</code> on the dispatch is taken, so nobody can put free text on the big screen. Run the block above again: it asks for one and registers with that.</p></div></details>
+<details class="fix"><summary><code>409</code>: the name exists</summary><div><p>Someone has it, or you registered before. To take back your own car, run this: it asks for the name, the join code and the token you saved. Nothing in it needs changing. For another name, run the register block above again instead.</p>
+<div class="code"><pre><code>{
+  printf 'Your taxi name: '; read -r NAME
+  printf 'Join code: '; read -r CODE
+  printf 'Your token: '; read -r TOKEN
+  if [ -z "$CODE" ]; then
+    echo 'No join code: nothing sent.'
+  else
+    curl -s {{referee}}/register \
+      -H 'Content-Type: application/json' \
+      -d '{"name":"'"$NAME"'","url":"'"$CAR_URL"'","code":"'"$CODE"'","token":"'"$TOKEN"'"}'
+  fi
+}</code></pre></div></div></details>
+<details class="fix"><summary>The check says Silent</summary><div><p>The dispatch cannot reach your service. Check that <code>$CAR_URL</code> (run <code>echo $CAR_URL</code>: empty means run the <code>CAR_URL=…</code> block again) is the address you registered and that the service allows unauthenticated calls, or, for a <a href="05-tune.html#private">private car</a>, that the dispatch may call it.</p></div></details>
+
+<div class="note info"><strong>Your 30-minute start ends here</strong>
+  <p>Your taxi is on the streets. If you want more, keep your seat<span data-if="startsEnd"> until <span data-fill="startsEnd">the session ends</span></span> and go on. Or go, and finish the rest on your own later: steps 5 and 6 and your own car are all written out on these pages.
+  <span data-if="creditLasts">Your credit lasts <span data-fill="creditLasts">a set time</span> from when you claim it. The claim page says when yours ends.</span>
+  <span data-if="gameEnds">The game and this guide stop at <span data-fill="gameEnds">the time your host gives</span>.</span></p></div>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

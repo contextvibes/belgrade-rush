@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>To the guide</title>
+<link rel="stylesheet" href="/tokens.css">
+<!-- The laptop's way in with the room's code. The big screen shows
+     <host>/w/<join code>; the referee serves this page as it is, for any code, and writes the code
+     into nothing. This script takes the code from the address, keeps it in this browser for the
+     guide (workshop.js fills it into 04-join.html's commands), and goes on to the guide, so the code is
+     not typed in Cloud Shell. Nothing here checks the code: /register does, as before. -->
+</head>
+<body>
+<p><a href="/workshop/">On to the guide</a></p>
+<script>
+(function () {
+  var code = '';
+  try { code = decodeURIComponent(location.pathname.replace(/^\/w\//, '').replace(/\/$/, '')).trim(); } catch (e) { code = ''; }
+  // Only a plain code is kept: the guide puts it into a shell command in single quotes.
+  if (/^[A-Za-z0-9_-]{1,64}$/.test(code)) { try { localStorage.setItem('rush.code', code); } catch (e) {} }
+  location.replace('/workshop/');
+})();
+</script>
+</body>
+</html>

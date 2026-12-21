@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Big screen</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="question.css">
+<style>
+  /* The big screen: the map and the board, read from the back of a room. Light whatever the
+     device says (data-theme on <html>): Google's plain look, on the standard Google map
+    . Every value comes from tokens.css; type grows with
+     the screen through --screen-type, so the one scale holds on a projector. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: var(--screen-type); }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: var(--t-3)/var(--lh-snug) var(--font-body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  /* The stage: a thin stripe of Google's four accents along the
+     top of both views, and white cards with a soft shadow on a light grey ground. */
+  body::before { content: ''; position: fixed; inset: 0 0 auto 0; z-index: 20; height: var(--stripe);
+    background: linear-gradient(90deg, var(--blue) 0 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green) 75%); }
+  .card, #intro .way { background: var(--surface); border-radius: var(--r-3); box-shadow: var(--shadow-card); }
+  #map, #err { position: absolute; inset: 0 var(--side) 0 0; }
+  #err { display: none; align-items: center; justify-content: center; padding: var(--s-7); text-align: center; font-size: var(--t-4); background: var(--bg); }
+  #err::before { content: ''; flex: none; width: var(--dot); height: var(--dot); margin-right: var(--s-3); border-radius: var(--r-round); background: var(--red); }
+  /* The honk: a banner over the map, top centre, one line at a time;
+     and the Sound on switch at the map's top left, off until the host clicks it. */
+  #honk { position: absolute; top: var(--s-5); left: 0; right: var(--side); z-index: 5; width: max-content; max-width: 90%; margin: 0 auto; padding: var(--s-3) var(--s-6);
+    background: var(--surface); color: var(--ink); border: var(--b-2) solid var(--yellow); border-radius: var(--r-3); box-shadow: var(--shadow-card); font: 700 var(--t-6)/var(--lh-head) var(--font-display); text-align: center; }
+  #honk[hidden] { display: none; }
+  /* A rush (rush.go): the honk's banner, edged red as a red stop, under the honk when both show. */
+  #rush { position: absolute; top: var(--s-5); left: 0; right: var(--side); z-index: 5; width: max-content; max-width: 90%; margin: 0 auto; padding: var(--s-3) var(--s-6);
+    background: var(--surface); color: var(--ink); border: var(--b-2) solid var(--red); border-radius: var(--r-3); box-shadow: var(--shadow-card); font: 700 var(--t-6)/var(--lh-head) var(--font-display); text-align: center; }
+  #rush[hidden] { display: none; }
+  #honk:not([hidden]) ~ #rush { top: calc(var(--s-5) + var(--t-6) * var(--lh-head) + 2 * var(--s-3) + 2 * var(--b-2) + var(--s-2)); }
+  .sound { position: absolute; top: var(--s-4); left: var(--s-4); z-index: 5; display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3);
+    background: var(--surface); color: var(--ink-2); border: var(--b-1) solid var(--line); border-radius: var(--r-2); box-shadow: var(--shadow-card); font: 500 var(--t-2)/var(--lh-snug) var(--font-body); cursor: pointer; }
+  .sound:has(input:checked) { color: var(--ink); border-color: var(--yellow); }
+  /* A landmark's name on the map: a halo in the background colour keeps it readable over streets and taxis. */
+  .lm-label, .taxi-name { text-shadow: 0 0 var(--b-2) var(--bg), 0 0 var(--b-3) var(--bg), 0 0 var(--s-1) var(--bg); }
+  .sound input { width: var(--s-4); height: var(--s-4); margin: 0; accent-color: var(--yellow); cursor: pointer; }
+  /* The board's side: the stage, with the name on it and three cards: the countdown and the
+     numbers; the ranking; the way in. fitBoard() drops rows until the three fit. */
+  #side { position: absolute; inset: 0 0 0 auto; width: var(--side); display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--s-3) var(--s-2);
+    background: var(--stage); overflow: hidden; }
+  #side > .card { flex: none; padding: var(--s-3) var(--s-4); }
+  /* The ranking's card runs down to the footer's, so no stray strip of stage shows between them. */
+  #side > .card.ranking { flex: 1 0 auto; padding-top: var(--s-2); padding-bottom: var(--s-2); }
+
+  .brand { display: flex; align-items: center; gap: var(--s-3); }
+  .brand h1 { font: 700 var(--t-5)/var(--lh-head) var(--font-display); letter-spacing: -0.01em; }
+  /* The mark: the game's picture, a white taxi on a cloud:
+     the full picture on the intro, the simple one (the 48 px icon) at 40 px in the panel. */
+  .mark { width: 40px; height: 40px; flex: none; }
+
+  /* The countdown to lunch:
+     large, under the name, read from the back row. The host's buttons sit under it, in this browser only. */
+  .session { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-3); }
+  .session-head > span { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  .session b { font: 700 var(--t-7)/var(--lh-head) var(--font-display); font-variant-numeric: tabular-nums; }
+  .session b .lunch-to { display: block; font-size: var(--t-4); }
+  #clock-host { display: flex; align-items: center; gap: var(--s-2); width: 100%; }
+  #clock-host[hidden] { display: none; }
+  #clock-host button { padding: var(--s-2) var(--s-3); background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line); border-radius: var(--r-1); font: 500 var(--t-2)/var(--lh-snug) var(--font-body); cursor: pointer; }
+  #clock-host .clock-said { color: var(--ink-2); font-size: var(--t-1); }
+  /* What the referee sends (net.js): small, beside the clock. The
+     room's network is the first limit (a load check), so the host can watch it.
+     Two short lines under the label, left of the clock: in the clock's own row on a 1280 screen too,
+     so the board loses no row to them. */
+  .session-head { display: flex; flex-direction: column; gap: var(--s-1); align-self: last baseline; }
+  .session .net { margin: 0; font: 500 var(--t-2)/var(--lh-snug) var(--font-body); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .session .net span { display: block; white-space: nowrap; }
+  .session .net[hidden] { display: none; }
+  .readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--s-3); border-top: var(--b-1) solid var(--line); }
+  .readout div { min-width: 0; padding: var(--s-3) var(--s-3) 0; border-left: var(--b-1) solid var(--line); }
+  .readout div:first-child { border-left: 0; padding-left: 0; }
+  .readout span, th { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  .readout span { display: block; white-space: nowrap; }
+  .readout span::before { content: ''; display: inline-block; width: var(--s-2); height: var(--s-2); margin-right: var(--s-2); background: var(--blue); }
+  .readout div:nth-child(2) span::before { background: var(--ink-2); } .readout div:nth-child(3) span::before { background: var(--red); } .readout div:nth-child(4) span::before { background: var(--yellow); }
+  .readout b { display: block; font: 500 var(--t-5)/var(--lh-head) var(--font-body); font-variant-numeric: tabular-nums; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { text-align: right; padding: var(--s-1); white-space: nowrap; }
+  th:nth-child(2) { text-align: left; }
+  /* Each column holds its figures, the last one its head, which ends on the panel's line; the name takes the rest. */
+  col.c-rank { width: calc(var(--stop-s) + var(--s-1)); } col.c-score { width: 11.5%; } col.c-cost, col.c-fares { width: 11%; } col.c-ms { width: 9%; } col.c-missed { width: 15%; }
+  td { padding: var(--s-2) var(--s-1); text-align: right; border-top: var(--b-1) solid var(--line); font: 500 var(--t-3)/var(--lh-snug) var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td:first-child, th:first-child { padding-left: 0; text-align: left; }
+  td:last-child, th:last-child { padding-right: 0; }
+  td:nth-child(2) { text-align: left; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  .rank { display: inline-grid; place-items: center; width: var(--stop-s); height: var(--stop-s); border: var(--b-2) solid var(--ink); border-radius: var(--r-round); background: var(--surface); font-size: var(--t-2); }
+  #board tr:first-child .rank { background: var(--yellow); color: var(--on-accent); border-color: var(--yellow); }
+  #board tr:first-child td { font-size: var(--t-4); }
+  /* The leader's name is whole: at the size of the others it fits on one line, and with marks before it, it takes a second. */
+  #board tr:first-child td:nth-child(2) { font-size: var(--t-3); white-space: normal; }
+  /* The hosted taxis: their own list under the ranking of
+     the Cloud Run cars, each with the hosted mark. They pay no running cost, so they are not ranked
+     with the cars above. The list is small type and takes the room the ranking leaves; it gives way
+     first when Cloud Run cars come. */
+  #hosted { margin-top: var(--s-4); }
+  #hosted[hidden] { display: none; }
+  #hosted .head { display: flex; align-items: baseline; gap: var(--s-2); padding-bottom: var(--s-1); font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  #hosted .head b { color: var(--ink); font-weight: 700; }
+  #hosted td { padding: var(--s-1); font-size: var(--t-2); }
+  #hosted td:first-child { padding-left: 0; }
+  #hosted .rank { width: var(--s-5); height: var(--s-5); border-width: var(--b-1); font-size: var(--t-1); }
+  col.h-rank { width: calc(var(--s-5) + var(--s-1)); } col.h-score { width: 18%; } col.h-fares { width: 15%; }
+  .hmark { display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--ink-2); }
+  .hmark svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  .car { display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--s-2); border-radius: var(--r-round); }
+  /* The lock: beside a Cloud Run car the referee has proven private. What each mark
+     means is on the guide's scoring page, "What the big screen shows": the footer here holds the
+     guide's address and nothing else. */
+  .lock { display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--green); }
+  .lock svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  /* The leaf: beside a car whose region is Low CO2 on Google's region-carbon page.
+     A mark only: it changes no points. */
+  .leaf { display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--green); }
+  .leaf svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  /* The cost: points a minute a Cloud Run car pays, with its band under it; and the
+     mark for a car over the ceiling, which pays and earns no fares. The mark is a shape, and the
+     scoring page says what it means, so it does not rest on its colour. */
+  td small { display: block; font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  /* The rolling board: the total, under the name and against the window's points beside it. */
+  td small.total { text-align: right; }
+  /* The window's head is wider than its figures: it runs left, over the empty end of Car. */
+  #h-score { display: flex; justify-content: flex-end; }
+  .over { display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--red); }
+  .over svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  /* A car the game cannot read: its owner never gave the dispatch the
+     read grant, so it pays as if at the ceiling. A shape beside the name, and a line under the
+     board that names every such car, the ones below the top too. */
+  .noread { display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--orange); }
+  .noread svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  #nogrant { margin-top: var(--s-2); padding: var(--s-2) var(--s-3); border-left: var(--s-1) solid var(--orange); font: 500 var(--t-2)/var(--lh-snug) var(--font-body); }
+  #nogrant[hidden] { display: none; }
+  .slow::before { content: ''; display: inline-block; width: var(--s-2); height: var(--s-2); margin-right: var(--s-1); border-radius: var(--r-round); background: var(--red); }
+
+  /* The footer of the main screen: one small line, the address and the
+     join code, so a latecomer can still type them; the QR code and the two ways in are on the intro.
+     The host's way back to the intro sits at its end, quiet. It never gives way: the board shows as
+     many rows as fit above it. */
+  #side > #foot { color: var(--ink-2); font-size: var(--t-2); }
+  #foot .line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+  #foot .line b { color: var(--ink); font: 400 var(--t-4)/var(--lh-head) var(--font-mono); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  #foot .line small { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-right: var(--s-2); }
+  #foot p[hidden], #foot span[hidden] { display: none; }
+  #foot #host-note { margin-top: var(--s-2); }
+  #to-intro { margin-left: auto; align-self: center; padding: var(--s-1) var(--s-2); background: none; color: var(--ink-2); border: var(--b-1) solid var(--line); border-radius: var(--r-2); font: 500 var(--t-2)/var(--lh-snug) var(--font-body); cursor: pointer; }
+
+  /* The intro: what the room sees first, until the host moves on.
+     Laid out for the back of a 200-person room on a projector:
+     a header row (the mark and the game's name left, the countdown to lunch right); the title, the
+     largest text; the saying with the three switches at its own size; then the room's two ways in
+     as two equal cards, PHONE | LAPTOP, whose heads, lines and bodies share rows, so their
+     tops and baselines align. PHONE: the QR code of the join page, as large as its row allows,
+     with the three steps beside it; LAPTOP: the guide's address, typed, on one line, never broken at
+     the hyphen. Under both cards, one join code in large type for either way, and Next.
+     The look, in our own tokens: the stage, white cards, the
+     four-colour stripe, a colour for each switch, the address and the join code monospaced.
+     The QR code is dark on light in any theme, so a phone reads it from the back row. No map loads
+     here. The intro has its own root size, --intro-type, which follows the screen's width and
+     height: 18.24 px at 1920 x 1080, where nothing the room reads is under t-5 (34 px), and the
+     same layout scaled at 1280 x 720. */
+  html:has(#intro:not([hidden])) { font-size: var(--intro-type); }
+  #intro { position: absolute; inset: var(--stripe) 0 0 0; display: flex; flex-direction: column; padding: var(--s-5) var(--s-7); gap: var(--s-4); background: var(--stage); }
+  #main { position: absolute; inset: var(--stripe) 0 0 0; }
+  #intro[hidden], #main[hidden] { display: none; }
+  /* The header row: the game's name left, the countdown to lunch right. The three words of
+     the saying under the title are the trade the room makes all day. */
+  #intro .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); }
+  #intro .brand .name { font: 700 var(--t-5)/var(--lh-head) var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+  #intro .brand .mark { width: var(--t-6); height: var(--t-6); }
+  /* Lunch stays large: a white pill at the saying's size, in ink, a yellow dot before it. */
+  #intro .lunch { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-5); background: var(--surface); border: var(--b-1) solid var(--line);
+    border-radius: var(--r-round); box-shadow: var(--shadow-card); font: 500 var(--t-5)/var(--lh-head) var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #intro .lunch::before { content: ''; flex: none; width: 0.4em; height: 0.4em; border-radius: var(--r-round); background: var(--yellow); }
+  #intro .lunch[hidden] { display: none; }
+  /* The title card: the title left, the saying and its three switches right. */
+  #intro .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-7); padding: var(--s-5) var(--s-6); }
+  #intro h1 { font: 700 var(--t-7)/var(--lh-tight) var(--font-display); letter-spacing: -0.02em; }
+  /* The saying and the switches at the saying's size: decoration, not what the room acts on. */
+  #intro .say { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+  #intro .say p { font: 500 var(--t-5)/var(--lh-head) var(--font-body); color: var(--ink-2); }
+  #intro .trade { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  /* Each switch a pill in its own Google colour: Fast red, Cheap blue, Good green. On, its edge and
+     track take the colour and its ground a tint of it; the word stays ink (accents are never text). */
+  #intro .trade button { --hue: var(--action); display: inline-flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5);
+    background: var(--stage); border: var(--b-2) solid var(--line); border-radius: var(--r-round);
+    font: 700 var(--t-5)/var(--lh-head) var(--font-display); color: var(--ink-2); cursor: pointer; transition: color 120ms, background 120ms, border-color 120ms; }
+  #intro .trade [data-pick="fast"] { --hue: var(--red); }
+  #intro .trade [data-pick="cheap"] { --hue: var(--blue); }
+  #intro .trade [data-pick="good"] { --hue: var(--green); }
+  #intro .trade button.on { color: var(--ink); border-color: var(--hue); background: linear-gradient(color-mix(in srgb, var(--hue) 10%, transparent), color-mix(in srgb, var(--hue) 10%, transparent)) var(--surface); } /* the tint as an image over a plain ground, so the ground reads as a colour */
+  #intro .trade button:focus-visible { outline: var(--b-3) solid var(--action); outline-offset: var(--b-2); }
+  #intro .trade .track { --k: 0.8em; order: 1; }
+  #intro .trade .on .track { background: var(--hue); border-color: var(--hue); }
+  #intro .trade .on .track::after { background: var(--paper); }
+
+  /* Fast, cheap, good, two at a time (three toggle
+     switches), on the intro only: the main screen keeps it simple. A prop for the talk: it
+     changes nothing in the game and sends nothing. Turn on a third and the one on longest flips
+     off; the three play by themselves and still answer a click. On is Google blue. */
+  .track { --k: var(--s-5); position: relative; display: inline-block; flex: none; width: calc(var(--k) * 1.9); height: var(--k);
+    border-radius: var(--r-round); background: var(--surface-2); border: var(--b-2) solid var(--line); transition: background 120ms, border-color 120ms; }
+  .track::after { content: ''; position: absolute; top: var(--b-2); left: var(--b-2); width: calc(var(--k) - 4 * var(--b-2)); height: calc(var(--k) - 4 * var(--b-2));
+    border-radius: var(--r-round); background: var(--ink-2); transition: transform 160ms ease-out, background 120ms; }
+  .on .track { background: var(--action); border-color: var(--action); }
+  .on .track::after { background: var(--on-action); transform: translateX(calc(var(--k) * 0.9)); }
+  @media (prefers-reduced-motion: reduce) { .track, .track::after, #intro .trade button { transition: none; } }
+  /* The two ways in: two equal cards on one grid. Each card spans the grid's three rows as a
+     subgrid (head, line, body), so the heads, the lines and the bodies line up across the cards.
+     The cards are white; each body is a light grey panel, so the QR code's white quiet zone reads
+     as the code's own tile, and the address sits in a white tile of its own. */
+  #intro .ways { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s-3) var(--s-6); }
+  #intro .way { grid-row: span 3; display: grid; grid-template-rows: subgrid; min-width: 0; min-height: 0; padding: var(--s-5); }
+  #intro .way-head { display: flex; align-items: center; gap: var(--s-3); color: var(--ink); font: 700 var(--t-6)/var(--lh-head) var(--font-display); }
+  #intro .way-head svg { width: 0.8em; height: 0.8em; flex: none; fill: currentColor; }
+  #intro .way-say { color: var(--ink); font: 500 var(--t-5)/var(--lh-head) var(--font-body); }
+  #intro p[hidden] { display: none; }
+  /* The bodies: the QR code with the three steps beside it; the address, centred in its row. */
+  #intro .way-body { display: flex; align-items: center; gap: var(--s-6); min-width: 0; min-height: 0; padding: var(--s-4); background: var(--stage); border-radius: var(--r-3); }
+  /* The address in a white tile on the grey panel, in the monospaced face, as typed. */
+  #intro #way-laptop .way-body { justify-content: center; }
+  #intro #scan-steps { color: var(--ink); text-wrap: balance; }
+  /* The address on one line: never wrapped, so never broken at the hyphen. Its size starts at
+     the title's and fitJoin() steps it down until the whole address fits the card. */
+  #intro .join { display: block; width: 100%; padding: var(--s-3) var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-3);
+    color: var(--ink); font: 400 var(--t-7)/var(--lh-tight) var(--font-mono); letter-spacing: -0.02em; text-align: center; white-space: nowrap; overflow: hidden; }
+  #intro small { display: block; font: 500 var(--t-2)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  /* The join code, once, in large type, centred under both cards: the phone
+     types it when the camera fails, the laptop when the guide asks. Next sits at the row's end. */
+  #intro .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-6); padding: var(--s-3) var(--s-5); }
+  #intro .qr-code { grid-column: 2; font: 500 var(--t-5)/var(--lh-head) var(--font-body); color: var(--ink-2); white-space: nowrap; }
+  #intro .qr-code b { margin-left: var(--s-3); font: 400 var(--t-7)/var(--lh-tight) var(--font-mono); letter-spacing: -0.02em; color: var(--ink); }
+  #room-qr { display: block; flex: none; border-radius: var(--r-2); shape-rendering: crispEdges; }
+  #room-qr .q-ground { fill: var(--paper); } #room-qr .q-dark { fill: var(--on-accent); }
+  .btn { padding: var(--s-3) var(--s-6); background: var(--action); color: var(--on-action); border: 0; border-radius: var(--r-2); box-shadow: var(--shadow-action); font: 500 var(--t-5)/var(--lh-head) var(--font-body); cursor: pointer; }
+  .btn-quiet { padding: var(--s-3) var(--s-6); background: none; color: var(--ink); border: var(--b-1) solid var(--line); border-radius: var(--r-2); font: 500 var(--t-5)/var(--lh-head) var(--font-body); cursor: pointer; }
+  .btn:focus-visible, .btn-quiet:focus-visible, #to-intro:focus-visible { outline: var(--b-3) solid var(--action); outline-offset: var(--b-3); }
+  #intro .foot-end { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: var(--s-5); min-width: 0; }
+  /* The room filling up (the intro's taxi strip: a few icons and no sound):
+     the foot row's empty left cell holds one small vehicle per taxi on the streets, its horn's
+     picture in its map colour, and the count stands by Next, where the host looks before pressing
+     it. The icons are laid out absolutely inside the cell, so they never grow the row: the cards and
+     the QR code keep the size fitQR gives them. fitRoom() picks the icon size; past what fits at
+     ROOM_LEAST px, the rest is "+N". A honk here bounces the taxi's icon and names it for SAID_MS,
+     silently; with less motion asked for, the icon is ringed in yellow instead. */
+  #intro .room { grid-column: 1; grid-row: 1; align-self: stretch; display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+  #intro .room-taxis { position: relative; flex: 1; align-self: stretch; min-width: 0; }
+  #intro .room-flow { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; gap: var(--s-1); } /* fitRoom() sets the gap with the icon size */
+  #intro .rt { position: relative; flex: none; color: var(--ink); width: var(--rs, 32px); height: var(--rs, 32px); border-radius: var(--r-1); }
+  #intro .rt[hidden] { display: none; }
+  #intro .rt svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #intro .rt.bounce { z-index: 2; animation: rt-bounce 700ms ease-out; }
+  @keyframes rt-bounce { 0%, 100% { transform: none; } 30% { transform: translateY(-70%) scale(1.5); } 60% { transform: translateY(0) scale(1.15); } 80% { transform: translateY(-20%) scale(1.25); } }
+  #intro .said { position: absolute; bottom: calc(100% + var(--s-3)); left: 50%; transform: translateX(-50%); z-index: 3; padding: var(--s-1) var(--s-3); white-space: nowrap;
+    background: var(--surface); color: var(--ink); border: var(--b-2) solid var(--yellow); border-radius: var(--r-1); font: 700 var(--t-5)/var(--lh-head) var(--font-display); pointer-events: none; }
+  #intro .room-more { flex: none; color: var(--ink-2); font: 700 var(--t-5)/var(--lh-head) var(--font-display); white-space: nowrap; position: relative; }
+  #intro .room-more[hidden] { display: none; }
+  #intro .room-more.bounce { color: var(--ink); }
+  #intro .room-count { color: var(--ink-2); font: 500 var(--t-5)/var(--lh-head) var(--font-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    #intro .rt.bounce { animation: none; outline: var(--b-3) solid var(--yellow); outline-offset: var(--b-2); background: color-mix(in srgb, var(--yellow) 35%, transparent); }
+  }
+  /* The ready check: one line in taxi humour, and two buttons, go on or stay. */
+  #ready { margin: auto; max-width: 90vw; padding: var(--s-7); background: var(--surface); color: var(--ink); border: var(--b-2) solid var(--yellow); border-radius: var(--r-3); box-shadow: var(--shadow-card); }
+  #ready::backdrop { background: color-mix(in srgb, var(--bg) 75%, transparent); }
+  #ready p { font: 700 var(--t-6)/var(--lh-head) var(--font-display); }
+  #ready .row { display: flex; justify-content: flex-end; gap: var(--s-4); margin-top: var(--s-6); }
+  /* A 1280 screen: the side is narrow, so the cards sit closer and the numbers' labels lose their squares. */
+  @media (max-width: 1500px) {
+    /* A 1280 screen's intro (e2e/tests/fix-host.spec.js): the QR code takes the space the laptop card's address does not need,
+       and the cards, bodies and gaps lose padding, so the code is larger for the back row. */
+    #intro { padding: var(--s-4) var(--s-5); gap: var(--s-3); }
+    #intro .ways { gap: var(--s-2) var(--s-4); }
+    #intro .way { padding: var(--s-4); }
+    #intro .way-body { padding: var(--s-2); }
+    .readout div { padding-inline: var(--s-2); }
+    .readout span { letter-spacing: 0.04em; }
+    .readout span::before { display: none; }
+  }
+  /* a narrow window: the intro stacks; the map above, the board below */
+  @media (max-width: 800px) {
+    #intro { padding: var(--s-5); gap: var(--s-4); overflow-y: auto; }
+    #intro .ways { display: flex; flex-direction: column; flex: none; gap: var(--s-4); }
+    #intro .way { display: flex; flex-direction: column; gap: var(--s-3); }
+    #intro .way-body { flex-wrap: wrap; }
+    #intro .foot { grid-template-columns: auto 1fr; }
+    #intro .qr-code { grid-column: 1; }
+    #intro .foot-end { grid-column: 2; }
+    #intro .room { grid-column: 1 / -1; grid-row: 2; height: var(--t-7); }
+  }
+  @media (max-width: 800px) {
+    #map, #err { inset: 0 0 55% 0; }
+    #honk, #rush { right: 0; }
+    #side { inset: 45% 0 0 0; width: auto; border-left: 0; border-top: var(--b-1) solid var(--line); padding: var(--s-4); overflow-y: auto; }
+  }
+</style>
+</head>
+<body>
+<!-- The intro: the room's two ways in, then Next. -->
+<section id="intro" aria-label="Intro" hidden>
+  <div class="top">
+    <div class="brand">
+      <img class="mark" src="/icons/icon-192.png" alt="" width="192" height="192">
+      <p class="name" id="intro-game"></p>
+    </div>
+    <p class="lunch" id="intro-lunch" role="timer" data-lunch hidden></p>
+  </div>
+  <div class="hero card">
+  <h1>Your taxi, one city</h1>
+  <div class="say">
+    <p>Fast, cheap, good: pick two.</p>
+    <div class="trade" id="trade" role="group" aria-label="Fast, cheap, good">
+      <button type="button" role="switch" aria-checked="true" class="on" data-pick="fast"><span class="track" aria-hidden="true"></span>Fast</button>
+      <button type="button" role="switch" aria-checked="true" class="on" data-pick="cheap"><span class="track" aria-hidden="true"></span>Cheap</button>
+      <button type="button" role="switch" aria-checked="false" data-pick="good"><span class="track" aria-hidden="true"></span>Good</button>
+    </div>
+  </div>
+  </div>
+  <!-- The two ways in: two equal cards, each a drawn mark and a name,
+       one line, and what the room acts on. -->
+  <div class="ways" aria-label="Two ways in">
+    <div class="way" id="way-phone">
+      <p class="way-head"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5 1h6a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 11 15H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 1zM5 3v9h6V3zM7 13h2v1H7z"/></svg>Phone</p>
+      <p class="way-say">Scan: a hosted taxi in a minute</p>
+      <div class="way-body">
+        <svg id="room-qr" role="img" aria-label="QR code of the join page"><rect class="q-ground" width="100%" height="100%"/><path class="q-dark"/></svg>
+        <p class="way-say" id="scan-steps">Scan → Get my taxi → find your dot on the map</p>
+      </div>
+    </div>
+    <div class="way" id="way-laptop">
+      <p class="way-head"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 2h10a1 1 0 0 1 1 1v7H2V3a1 1 0 0 1 1-1zM3.5 3.5v5h9v-5zM0 11h16v1a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1z"/></svg>Laptop</p>
+      <p class="way-say">Follow the guide: your own taxi on Cloud Run</p>
+      <div class="way-body"><span class="join" id="join"></span></div>
+    </div>
+  </div>
+  <!-- The join code, once, for both ways, and Next. -->
+  <div class="foot card">
+    <p class="qr-code" hidden>Join code: <b id="room-code"></b></p>
+    <!-- The room filling up: a vehicle per taxi on the streets; a honk bounces one, silently. -->
+    <div class="room" id="room" aria-label="The taxis on the streets">
+      <div class="room-taxis"><div class="room-flow" id="room-flow"></div></div>
+      <p class="room-more" id="room-more" hidden></p>
+    </div>
+    <div class="foot-end">
+      <p class="room-count" id="room-count" role="status" aria-live="polite"></p>
+      <button type="button" class="btn" id="intro-next">Next</button>
+    </div>
+  </div>
+</section>
+<!-- The ready check: Next asks first, in taxi humour. -->
+<dialog id="ready" aria-labelledby="ready-say">
+  <p id="ready-say">Everyone buckled in? This driver stops for no one.</p>
+  <div class="row"><button type="button" class="btn-quiet" id="ready-wait">Hold the cab</button><button type="button" class="btn" id="ready-go" autofocus>Start the meter</button></div>
+</dialog>
+<!-- The main screen: the map and the boards. -->
+<div id="main" hidden>
+<div id="map"></div>
+<div id="err" role="alert"></div>
+<p id="honk" role="status" aria-live="polite" hidden></p>
+<p id="rush" role="status" aria-live="polite" hidden></p>
+<!-- The questions the host added, from /question.js: the first large, the next small beneath it; nothing until the host adds one. -->
+<div id="question" role="status" aria-live="polite" hidden></div>
+<label class="sound"><input type="checkbox" id="sound"> Sound on</label>
+<!-- Fast, cheap, good, two at a time. A prop: it changes nothing in the game and sends nothing. -->
+<div id="side">
+  <div class="brand">
+    <img class="mark" src="/icons/icon-48.png" alt="" width="48" height="48">
+    <h1 id="game">City Rush</h1>
+  </div>
+  <!-- The countdown to lunch (clock.js): the referee keeps it; the host's buttons show only with the host key. -->
+  <div class="card">
+  <div class="session" aria-label="The countdown to lunch">
+    <div class="session-head"><p class="net" id="net" title="What the dispatch sends: answers only, without headers" hidden></p></div><b id="session-clock" role="timer" data-lunch></b>
+    <div id="clock-host" hidden><button type="button" data-move="earlier">−5 min</button><button type="button" data-move="later">+5 min</button><button type="button" data-move="reset">Reset</button><span class="clock-at"></span><span class="clock-said" role="status"></span></div>
+  </div>
+  <div class="readout" aria-label="The game in numbers">
+    <div><span>Cloud Run</span><b id="n-cars">0</b></div><div><span>Hosted</span><b id="n-hosted">0</b></div><div><span>Waiting</span><b id="n-wait">0</b></div><div><span>Clock</span><b id="n-clock">×1</b></div>
+  </div>
+  </div>
+  <div class="card ranking">
+  <table>
+    <colgroup><col class="c-rank"><col><col class="c-score"><col class="c-cost"><col class="c-fares"><col class="c-ms"><col class="c-missed"></colgroup>
+    <thead><tr><th>#</th><th>Car</th><th><span id="h-score">Score</span></th><th title="points a minute, and the region band">Cost</th><th>Fares</th><th>ms</th><th>Missed</th></tr></thead>
+    <tbody id="board"></tbody>
+  </table>
+  <p id="nogrant" role="status" hidden></p>
+  <div id="hosted" hidden>
+    <p class="head"><b>Hosted taxis</b><span id="hosted-sub">No running cost: listed apart</span></p>
+    <table>
+      <colgroup><col class="h-rank"><col><col class="h-score"><col class="h-fares"></colgroup>
+      <tbody id="hosted-board"></tbody>
+    </table>
+  </div>
+  </div>
+  <!-- The address and the join code, one small line; the QR code is on the intro. -->
+  <div id="foot" class="card" aria-label="The way in">
+    <p class="line"><b id="foot-join"></b><span id="foot-code-wrap" hidden><small>Join code</small><b id="foot-code"></b></span><button type="button" id="to-intro">Intro</button></p>
+    <p id="host-note" role="status" hidden></p>
+  </div>
+</div>
+</div>
+<script src="workshop/config.js"></script>
+<script src="qr.js"></script>
+<script src="horn.js"></script>
+<script src="clock.js"></script>
+<script src="net.js"></script>
+<script src="question.js"></script>
+<script>
+const POLL = 500;
+const game = (window.RUSH && window.RUSH.game) || 'City Rush';
+document.title = `${game} · Big screen`;
+document.getElementById('game').textContent = game;
+document.getElementById('intro-game').textContent = game;
+// The laptop's way in is the guide's address, typed, so it needs no phone.
+// With a join code set it is <host>/w/<code>: typed once, it carries the code to the guide, which
+// fills it into the join page's commands, so nobody types it in Cloud Shell.
+// A short path, for the back row. Without a join code, / is this page,
+// so the address names the guide.
+const code = new URLSearchParams(location.search).get('code') || '';
+document.getElementById('join').textContent = code ? `${location.host}/w/${encodeURIComponent(code)}` : `${location.host}/workshop/`;
+document.getElementById('foot-join').textContent = document.getElementById('join').textContent;
+// The room's way in, on the intro: a QR code of the join page, and the join code under it
+//; on the main screen, the join code in the footer's line. With a join
+// code set, the referee serves this page only with that code in its address (site.go), so the code
+// here is read from the address and from nowhere else: the referee writes it into no page. It goes
+// on the page as text, never as markup, and into the QR code as numbers. Without a join code there
+// is none to show, and the QR code carries the join page as it is.
+document.getElementById('room-code').textContent = code;
+document.getElementById('room-code').parentElement.hidden = !code;
+document.getElementById('foot-code').textContent = code;
+document.getElementById('foot-code-wrap').hidden = !code;
+const QUIET = 4, MODULE = 6; // modules of quiet zone around the code; the least pixels a module gets
+const qrSvg = document.getElementById('room-qr');
+const qrRows = qrMatrix(`${location.origin}/join${code ? `?code=${encodeURIComponent(code)}` : ''}`);
+// A module is a whole number of pixels, so its edges stay sharp on a projector.
+const qrSize = px => { const n = qrRows.length + 2 * QUIET; qrSvg.setAttribute('width', n * px); qrSvg.setAttribute('height', n * px); };
+if (qrRows) {
+  const n = qrRows.length + 2 * QUIET;
+  qrSvg.setAttribute('viewBox', `0 0 ${n} ${n}`);
+  qrSvg.querySelector('path').setAttribute('d', qrPath(qrRows, QUIET));
+  qrSize(MODULE);
+} else qrSvg.remove(); // an address too long for the code: the text still stands
+// On the intro the QR code is as large as the phone card's body allows, for the back row: the
+// body's height, and six tenths of its width so the three steps keep a column beside it, a whole
+// pixel a module at a time.
+function fitQR() {
+  if (!qrRows) return;
+  const n = qrRows.length + 2 * QUIET, body = document.querySelector('#way-phone .way-body');
+  qrSize(MODULE); // at its least first, so the row's height is the room, not the code's
+  const wide = innerWidth > 800;
+  const cs = getComputedStyle(body), h = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), w = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const room = wide ? Math.min(h, w * (innerWidth <= 1500 ? 0.7 : 0.6)) : Math.min(innerHeight * 0.6, w);
+  qrSize(Math.max(MODULE, Math.floor(room / n)));
+}
+// The address on one line (white-space: nowrap): from the title's size, as large as the laptop
+// card's width allows, so a long custom host is never broken at its hyphen.
+function fitJoin() {
+  const el = document.getElementById('join');
+  el.style.fontSize = '';
+  const cs = getComputedStyle(el), px = parseFloat(cs.fontSize), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  if (el.scrollWidth > el.clientWidth) el.style.fontSize = `${Math.floor(px * (el.clientWidth - pad) / (el.scrollWidth - pad))}px`;
+}
+const fitIntro = () => { fitQR(); fitJoin(); fitRoom(); };
+document.fonts.ready.then(() => { if (screen === 'intro') fitIntro(); });
+addEventListener('resize', () => { if (screen === 'intro') fitIntro(); });
+// Colours come from tokens.css, so the map and the board cannot drift from the guide.
+// A probe element resolves a colour token to this page's value, as #rrggbb (the form the
+// Maps API takes for marker colours).
+const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const probe = document.body.appendChild(document.createElement('i'));
+const resolve = name => {
+  probe.style.color = `var(${name})`;
+  const rgb = getComputedStyle(probe).color.match(/\d+/g).slice(0, 3);
+  return '#' + rgb.map(n => (+n).toString(16).padStart(2, '0')).join('');
+};
+// A taxi's colour, from its name: one hue each, as light as it can be while it keeps 3:1 against
+// white (WCAG AA for a graphic), so its dot reads on the light map and its swatch on the board
+//. Worked out once per hue.
+const SAT = 70, shades = new Map();
+const shade = h => {
+  if (shades.has(h)) return shades.get(h);
+  const ch = (n, l) => { const k = (n + h / 30) % 12, a = SAT / 100 * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  const lin = c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  let l = 50;
+  for (; l > 20; l--) {
+    const L = l / 100, y = 0.2126 * lin(ch(0, L)) + 0.7152 * lin(ch(8, L)) + 0.0722 * lin(ch(4, L));
+    if (1.05 / (y + 0.05) >= 3.2) break;
+  }
+  const c = `hsl(${h},${SAT}%,${l}%)`;
+  shades.set(h, c);
+  return c;
+};
+const color = name => { let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0; return shade(h % 360); };
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOCK = '<span class="lock" role="img" aria-label="proven private"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.75 0h3.5V5a1.75 1.75 0 0 0-3.5 0z"/></svg></span>';
+const LEAF = '<span class="leaf" role="img" aria-label="low carbon region"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path d="M14.5 1.5C7 1.5 2.5 5 2.5 10c0 1.3.3 2.4.9 3.3L1.5 15.2l.8.8 1.9-1.9c.9.6 2 .9 3.3.9 5 0 7-5.5 7-13.5zM5 12.2C6.5 9 8.6 6.8 11.5 5c-2.2 2-3.9 4.3-5.4 7.6z"/></svg></span>';
+const OVER = '<span class="over" role="img" aria-label="over the ceiling, not earning"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM4 7h8v2H4z"/></svg></span>';
+// The no-read mark: an eye struck through, beside a car whose read the API refused.
+const NOREAD_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path d="M1.3 2.7 2.7 1.3l12 12-1.4 1.4-2.2-2.2A7.6 7.6 0 0 1 8 13c-4 0-6.5-3.4-7-5 .3-1 1.3-2.6 2.9-3.8zM8 3c4 0 6.5 3.4 7 5-.2.7-.8 1.8-1.7 2.8L5.2 3.6A7.3 7.3 0 0 1 8 3z"/></svg>';
+const NOREAD = `<span class="noread" role="img" aria-label="the game cannot read this car">${NOREAD_SVG}</span>`;
+const noGrant = v => !!(v.cost && v.cost.no_grant);
+// The hosted mark: a square with an H cut out, beside every hosted taxi. A shape, so it does not rest on its colour.
+const HOSTED = '<span class="hmark" role="img" aria-label="hosted taxi"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path fill-rule="evenodd" d="M3 1.5h10A1.5 1.5 0 0 1 14.5 3v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5zM5 4v8h2V9h2v3h2V4H9v3H7V4z"/></svg></span>';
+// The two classes: a taxi /state marks hosted, or one with its own URL, a Cloud Run car.
+const isHosted = v => v.class === 'hosted';
+// Points a minute and the band, for a car the referee prices; a dash for one it does not (hosted, or not yet read).
+const costCell = v => v.cost ? `${v.cost.per_min}<small>${esc(v.cost.band)}</small>` : '–';
+// With the speed factor on, what each fare is multiplied by, under the answer time it comes from.
+const msCell = v => v.latency_ms + (v.speed_factor ? `<small>×${v.speed_factor}</small>` : '');
+// With the window on, the boards rank by the points of the last minutes: the referee gives each car
+// its points and its place (rolling.go), and the total goes under the name in small type.
+const points = v => v.window ? v.window.points : v.score;
+const byRank = (a, b) => a.window && b.window ? a.window.rank - b.window.rank : b.score - a.score;
+// The board is the top of the ranking: as many rows as fit above the footer, MOST at most. Rows
+// give way, never the footer, and nothing runs off the bottom.
+// The hosted list under it takes the room the ranking leaves, so with 30 hosted taxis and few Cloud
+// Run cars most owners find their own ("Find yourself"). It gives way
+// first, down to HOSTED_LEAST rows; then the ranking gives way; then the hosted list again.
+const MOST = 12, HOSTED_LEAST = 3;
+function fitBoard(board, hosted) {
+  const side = document.getElementById('side');
+  if (getComputedStyle(side).overflowY !== 'hidden') return; // a narrow window scrolls the board
+  const over = () => side.scrollHeight > side.clientHeight;
+  while (hosted.rows.length > HOSTED_LEAST && over()) hosted.deleteRow(-1);
+  while (board.rows.length > 1 && over()) board.deleteRow(-1);
+  while (hosted.rows.length > 1 && over()) hosted.deleteRow(-1);
+}
+function drawBoard(s) {
+  document.getElementById('h-score').textContent = s.window_min ? `Last ${s.window_min} min` : 'Score';
+  // A parked hosted taxi (no page had it open for 5 minutes) is off the board and the map; the counts say how many.
+  const own = s.vehicles.filter(v => !isHosted(v)), hosted = s.vehicles.filter(v => isHosted(v) && !v.parked);
+  const parked = s.vehicles.filter(v => isHosted(v) && v.parked).length;
+  const top = own.sort(byRank).slice(0, MOST);
+  const board = document.getElementById('board');
+  board.innerHTML = top.map((v, i) => {
+    const missed = v.asks ? Math.round(100 * v.timeouts / v.asks) : 0;
+    return `<tr><td><span class="rank">${i + 1}</span></td><td><span class="car" style="background:${color(v.name)}"></span>${v.private ? LOCK : ''}${v.leaf ? LEAF : ''}${v.cost && v.cost.over ? OVER : ''}${noGrant(v) ? NOREAD : ''}${esc(v.name)}${v.window ? `<small class="total">total ${v.score}</small>` : ''}</td>` +
+      `<td>${points(v)}</td><td>${costCell(v)}</td><td>${v.deliveries}</td><td>${msCell(v)}</td>` +
+      `<td><span class="${missed >= 10 ? 'slow' : ''}">${missed}%</span></td></tr>`;
+  }).join('');
+  // Every car the game cannot read, by name, so an owner whose car is below the top sees it too.
+  const unread = own.filter(noGrant).map(v => esc(v.name));
+  const ng = document.getElementById('nogrant');
+  ng.hidden = !unread.length;
+  ng.innerHTML = unread.length ? `${NOREAD}The game cannot read ${unread.join(', ')}. ${unread.length > 1 ? 'They pay' : 'It pays'} as if at the ceiling. Owner: your taxi's page has the command that fixes it.` : '';
+  const hb = document.getElementById('hosted-board');
+  // Each hosted row has its taxi's colour, the colour of its dot on the map; its name says it in words.
+  hb.innerHTML = hosted.sort(byRank).map((v, i) =>
+    `<tr><td><span class="rank">${i + 1}</span></td><td><span class="car" style="background:${color(v.name)}"></span>${HOSTED}${esc(v.name)}</td><td>${points(v)}</td><td>${v.deliveries}</td></tr>`).join('');
+  document.getElementById('hosted').hidden = !hosted.length;
+  document.getElementById('hosted-sub').textContent = `No running cost: listed apart${parked ? `. ${parked} parked` : ''}`;
+  document.getElementById('n-cars').textContent = own.length;
+  document.getElementById('n-hosted').textContent = hosted.length;
+  document.getElementById('n-wait').textContent = s.passengers.length;
+  document.getElementById('n-clock').textContent = `×${s.speedup}`;
+  // For the host only, and only when something is off: without a Routes key the streets are
+  // straight lines and the travel times are guesses. What the marks mean is on the scoring page.
+  const note = document.getElementById('host-note');
+  note.hidden = s.routes === 'google';
+  note.textContent = s.routes === 'google' ? '' : s.routes === 'straight' ? 'Streets are straight lines: the dispatch has no Routes key.'
+    : `Routes from Google: ${s.routes.replace(/^google /, '')}. The rest are straight lines.`;
+  fitBoard(board, hb);
+}
+
+// The map can be missing; the board never waits for it. The notice stands where the map would be.
+const notice = msg => { const e = document.getElementById('err'); e.textContent = msg || ''; e.style.display = msg ? 'flex' : 'none'; };
+const KEEPS = 'The board still updates.';
+const MAP_WAIT = 10000; // ms before the page says the map has not loaded; one that comes later still draws
+
+async function loadMaps() {
+  const cfg = await (await fetch('/config')).json();
+  if (!cfg.mapsKey) throw new Error('the dispatch has no Maps key (run.sh sets GOOGLE_MAPS_BROWSER_KEY).');
+  window.gm_authFailure = () => notice(`No map: Google Maps rejected the key. Check that Maps JavaScript API is enabled for it. ${KEEPS}`);
+  let told = false;
+  const late = setTimeout(() => { told = true; notice(`The map has not loaded yet. ${KEEPS}`); }, MAP_WAIT);
+  try {
+    await new Promise((ok, bad) => {
+      window.__mapsReady = ok;
+      const s = document.createElement('script');
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.mapsKey)}&v=weekly&loading=async&callback=__mapsReady`;
+      s.onerror = () => bad(new Error('Google Maps did not load.'));
+      document.head.appendChild(s);
+    });
+  } finally { clearTimeout(late); }
+  if (told) notice('');
+}
+
+// The honk's pictures ("Becomes its horn's vehicle"): for the length of
+// a honk the taxi's dot becomes its horn's vehicle, seen from the side. Each is one SVG path on a 24
+// by 24 grid, drawn here; no emoji and no image file. Yellow, outlined in ink so it reads on the light map.
+const VEHICLES = {
+  car: 'M2 16V12.5L5.5 11L8.5 7H15.5L18.5 11L22 12V16Z M4.5 17a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0Z M15.1 17a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0Z',
+  train: 'M2 17V8.5L4.5 5H16V9H19.5L22 12.5V17Z M3.5 18a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0Z M8.5 18a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0Z M16.5 18a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0Z M1 20.5H23V21.8H1Z',
+  oldschool: 'M3.5 15V10.5H7V5H14V10.5H17.5L20.5 12.5V15Z M20.5 8.5H23V11H20.5Z M3 16.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0Z M14.6 16.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0Z',
+  truck: 'M1 16V5H14V16Z M15 16V8.5H19.5L23 12.5V16Z M2.5 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z M8 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z M17.5 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z',
+  ship: 'M1 13.5H23L19.5 19.5H4.5Z M5 13.5V10H18V13.5Z M8 10V5H11.5V10Z M13 10V6.5H15.5V10Z M2 21H22V22.2H2Z',
+};
+window.RushVehicles = VEHICLES; // for the tests: which picture a marker shows
+
+// Landmark labels: at 1920 x 1080 a city's map is small, and with every name above its stop
+// some names can lie on each other. A crowded landmark names its side here ('left', 'right' or
+// 'below'), by landmark id; any other stays above. Page only: the landmarks' places are
+// cities.go's and do not move.
+const LABEL_SIDE = {};
+
+// The map, its cars and its stops; it gives back what draws a /state on them.
+function makeMap(first) {
+  // The map opens on the game's own landmarks, wherever they are: no city is written here.
+  // The standard Google map: its own colours, no colour style and no
+  // map id. Three rules stay, and they only hide: places and transit, which crowd the landmarks,
+  // and the city's own name, which lay over the old town's landmarks.
+  const ink = resolve('--ink');
+  const map = new google.maps.Map(document.getElementById('map'), {
+    center: first.landmarks[0] || { lat: 0, lng: 0 }, zoom: 13, disableDefaultUI: true, backgroundColor: resolve('--surface-2'), // the ground until the tiles come
+    styles: [
+      { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+      { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+      { featureType: 'administrative.locality', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+    ],
+  });
+  if (first.landmarks.length > 1) {
+    const box = new google.maps.LatLngBounds();
+    first.landmarks.forEach(l => box.extend(l));
+    map.fitBounds(box, parseInt(token('--s-7'), 10));
+  }
+  const traffic = new google.maps.TrafficLayer();
+  addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') traffic.setMap(traffic.getMap() ? null : map); });
+
+  const cars = new Map();   // id -> { marker, from, to, t0, carrying }
+  const stops = new Map();  // landmark id -> { marker, n }
+  // A taxi's name, while it shows (arrivals, below), stands above its dot: labelOrigin is in the
+  // circle's own units, so the pixels are divided by the scale.
+  const icon = (c, carrying) => { const scale = carrying ? 7 : 5; return { path: google.maps.SymbolPath.CIRCLE, scale,
+    fillColor: c, fillOpacity: carrying ? 1 : 0.2, strokeColor: c, strokeWeight: 2,
+    labelOrigin: new google.maps.Point(0, -(scale + GAP + 0.7 * font.px) / scale) }; };
+  // While its owner honks, the taxi is its horn's vehicle: yellow, as the banner's edge, outlined in
+  // ink so it stands off the light streets, about 80 px wide; grow makes it throb.
+  const yellow = resolve('--yellow');
+  const vehicle = (horn, grow) => ({ path: VEHICLES[horn] || VEHICLES.car, scale: 3.4 * grow, anchor: new google.maps.Point(12, 14),
+    fillColor: yellow, fillOpacity: 1, strokeColor: ink, strokeWeight: 1.5 });
+  // A stop's dot: its radius grows with the passengers waiting, up to 15, and its colour says how
+  // busy it is: ink, faint when none wait; orange and red from the lines /state sends (busy, rush.go:
+  // 1.5 and 2 × a stop's share of the target). An older referee sends none: 6 and 10.
+  const stopR = n => 4 + Math.min(n, 15) * 1.5; // in px
+  const busy = { orange: resolve('--orange'), red: resolve('--red') };
+  const stopColour = (n, b) => n >= b.red_at ? busy.red : n >= b.orange_at ? busy.orange : ink;
+  const stopIcon = (n, b) => ({ path: google.maps.SymbolPath.CIRCLE, scale: stopR(n),
+    fillColor: stopColour(n, b), fillOpacity: n ? 0.95 : 0.25, strokeColor: stopColour(n, b), strokeWeight: 1 });
+  // A landmark's name is a marker of its own, an empty icon with the label, drawn over the taxis
+  // (zIndex 30; a taxi is 10, a honking one 20). Its origin puts the text on its side of the stop,
+  // clear of the stop's circle: the text's width is measured in the label's own font.
+  const font = (() => {
+    const e = document.body.appendChild(document.createElement('span'));
+    e.style.font = '600 var(--t-2) var(--font-body)';
+    const cs = getComputedStyle(e), f = { css: `600 ${cs.fontSize} ${cs.fontFamily}`, px: parseFloat(cs.fontSize) };
+    e.remove();
+    return f;
+  })();
+  const pen = document.createElement('canvas').getContext('2d');
+  const halfWidth = text => { pen.font = font.css; return pen.measureText(text).width / 2; };
+  const GAP = 4;
+  const nameIcon = (id, text, r) => {
+    const side = LABEL_SIDE[id] || 'above', h = 0.7 * font.px;
+    const o = side === 'below' ? [0, r + GAP + h] : side === 'left' ? [-(r + GAP + halfWidth(text)), 0]
+      : side === 'right' ? [r + GAP + halfWidth(text), 0] : [0, -(r + GAP + h)];
+    return { path: google.maps.SymbolPath.CIRCLE, scale: 1, fillOpacity: 0, strokeOpacity: 0, strokeWeight: 0,
+      labelOrigin: new google.maps.Point(o[0], o[1]) };
+  };
+
+  function draw(s) {
+    const waiting = {};
+    for (const p of s.passengers) waiting[p.from] = (waiting[p.from] || 0) + 1;
+    const b = s.busy || { orange_at: 6, red_at: 10 }, lines = `${b.orange_at}/${b.red_at}`;
+    for (const l of s.landmarks) {
+      const n = waiting[l.id] || 0;
+      let st = stops.get(l.id);
+      if (!st) {
+        st = { n: -1, marker: new google.maps.Marker({ map, position: l, zIndex: 1 }),
+               name: new google.maps.Marker({ map, position: l, zIndex: 30, clickable: false, title: '' }) };
+        stops.set(l.id, st);
+      }
+      if (st.n !== n || st.lines !== lines) {
+        const grew = st.n !== n;
+        st.n = n; st.lines = lines;
+        st.marker.setIcon(stopIcon(n, b));
+        if (!grew) continue;
+        const text = n ? `${l.name} · ${n}` : l.name;
+        st.name.setIcon(nameIcon(l.id, text, stopR(n) + 1));
+        st.name.setLabel({ text, color: ink, fontSize: token('--t-2'), fontWeight: '600', className: 'lm-label' });
+      }
+    }
+    const now = performance.now();
+    for (const v of s.vehicles) {
+      let c = cars.get(v.id);
+      if (v.parked) { if (c) { c.marker.setMap(null); cars.delete(v.id); } continue; }
+      const pos = { lat: v.lat, lng: v.lng };
+      if (!c) {
+        c = { from: pos, to: pos, cur: pos, t0: now, carrying: null, color: color(v.name), pulse: 0, horn: '',
+              marker: new google.maps.Marker({ map, position: pos, title: v.name, zIndex: 10 }) };
+        cars.set(v.id, c);
+      }
+      c.from = c.cur; c.to = pos; c.t0 = now; c.horn = v.horn || '';
+      if (c.carrying !== v.carrying) { c.carrying = v.carrying; if (!c.pulse) c.marker.setIcon(icon(color(v.name), v.carrying)); }
+    }
+  }
+
+  function frame() {
+    const now = performance.now();
+    for (const c of cars.values()) {
+      const f = Math.min(1, (now - c.t0) / POLL);
+      c.cur = { lat: c.from.lat + (c.to.lat - c.from.lat) * f, lng: c.from.lng + (c.to.lng - c.from.lng) * f };
+      c.marker.setPosition(c.cur);
+      // A honk: for HONK_MS the dot is its horn's vehicle, throbbing, on top of the others; then a dot again.
+      if (c.pulse) {
+        const t = now - c.pulse;
+        if (t >= HONK_MS) { c.pulse = 0; c.marker.setZIndex(10); c.marker.setIcon(icon(c.color, c.carrying)); }
+        else c.marker.setIcon(vehicle(c.horn, 1 + 0.12 * Math.sin(t / 1000 * 4 * Math.PI)));
+      }
+    }
+    // A new taxi's name: shown on its dot, in the landmarks' label style but bold, for NAME_MS; then a dot again.
+    for (const [id, n] of names) {
+      const c = cars.get(id);
+      if (now - n.t0 >= NAME_MS) { if (c) { c.marker.setLabel(null); if (!c.pulse) c.marker.setZIndex(10); } names.delete(id); }
+      else if (c && !n.shown) {
+        n.shown = true;
+        c.marker.setLabel({ text: n.text, color: ink, fontSize: token('--t-2'), fontWeight: '700', className: 'taxi-name' });
+        if (!c.pulse) c.marker.setZIndex(15);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // A honk storm would turn the map into vehicles: at most HONK_VEHICLES taxis are a vehicle at once; the rest honk in the banner and the horn only.
+  draw.pulse = id => { const c = cars.get(id); if (!c) return; let n = 0; for (const o of cars.values()) if (o.pulse) n++;
+    if (n >= HONK_VEHICLES) return; c.pulse = performance.now(); c.marker.setZIndex(20); };
+  const names = new Map(); // taxi id -> { text, t0, shown }: the names on the map now
+  // At 200 taxis the names pile up in the middle and read as noise: at most NAMES_MOST at once, and none past NAMES_BELOW taxis.
+  draw.arrive = (id, text) => { if (cars.size > NAMES_BELOW || names.size >= NAMES_MOST) return; names.set(id, { text, t0: performance.now(), shown: false }); };
+  return draw;
+}
+
+// The honk. /state gives each taxi how often its owner has honked; a
+// count that goes up between two reads is a honk. The first read only learns the counts, so a
+// reload honks nothing. A honk turns the taxi's dot into its horn's vehicle (makeMap) and puts its
+// name in the banner.
+// Honks that come while the banner shows wait, and the next banner names them all in one line, so
+// a burst is one line, never a wall. With Sound on, each banner plays the horn once (horn.js): the
+// first named taxi's own horn, one of the five the referee dealt it.
+const HONK_MS = 3000;
+const HONK_VEHICLES = 12; // taxis shown as their horn's vehicle at once
+const heard = new Map(); // taxi id -> the honk count last read
+const waiting = [];      // { name, horn } of the taxis honked since the banner last changed
+let banner = false;
+const sound = document.getElementById('sound');
+// The click that turns the sound on is the one the browser asks for: the horn plays once, so the
+// host hears that it works.
+sound.addEventListener('change', () => { if (sound.checked && window.RushHorn) window.RushHorn.play(); });
+const honkLine = names => names.length === 1 ? `📯 ${names[0]} honks!`
+  : names.length === 2 ? `📯 ${names[0]} and ${names[1]} honk!`
+  : `📯 ${names[0]}, ${names[1]} and ${names.length - 2} more honk!`;
+function nextHonk() {
+  const el = document.getElementById('honk');
+  if (!waiting.length) { el.hidden = true; banner = false; return; }
+  banner = true;
+  const now = waiting.splice(0);
+  el.textContent = honkLine(now.map(w => w.name));
+  el.hidden = false;
+  // Sound on the main screen only: the intro shows a honk and plays nothing (the strip, below).
+  if (screen === 'main' && sound.checked && window.RushHorn) window.RushHorn.play(now[0].horn);
+  setTimeout(nextHonk, HONK_MS);
+}
+function honks(s) {
+  for (const v of s.vehicles) {
+    const n = v.honk || 0, was = heard.get(v.id);
+    heard.set(v.id, n);
+    if (was === undefined || n <= was || v.parked) continue;
+    // On the intro a honk bounces the taxi's icon in the strip, and waits for no banner: at Next
+    // the map's banner starts clean, with the honks that come from then on.
+    if (screen === 'intro') { bounceLater(v.id); continue; }
+    if (drawMap && drawMap.pulse) drawMap.pulse(v.id);
+    if (!waiting.some(w => w.name === v.name)) waiting.push({ name: v.name, horn: v.horn });
+  }
+  if (!banner) nextHonk();
+}
+
+// The intro's taxi strip (a few icons and no sound): one icon per taxi on
+// the streets, the vehicle of its horn (VEHICLES, a Cloud Run car's is the car) in the colour its dot
+// has on the map, and the count by Next. It draws from every /state, as the board does, and only
+// rebuilds when the taxis change, so a bounce is not cut short by the next poll. A honk read while
+// the intro shows bounces that taxi's icon and names it for SAID_MS. A storm is a ripple: at most
+// one bounce every BOUNCE_GAP ms, with BOUNCE_QUEUE waiting at most (one second's worth); the rest
+// are dropped. No sound: the strip never calls RushHorn.
+const ROOM_MOST = 44, ROOM_LEAST = 16;          // px an icon gets, at most and at least, before "+N"
+const BOUNCE_GAP = 250, BOUNCE_QUEUE = 4, SAID_MS = 1000;
+const roomFlow = document.getElementById('room-flow'), roomMore = document.getElementById('room-more');
+const roomCount = document.getElementById('room-count');
+let roomKey = '', roomTaxis = [];
+const roomStats = { bounced: 0, dropped: 0 };
+window.RushRoom = { get bounced() { return roomStats.bounced; }, get dropped() { return roomStats.dropped; } }; // for the tests
+function drawRoom(s) {
+  const taxis = s.vehicles.filter(v => !v.parked);
+  // The count holds the parked too (a locked phone is still a taxi in the room; it comes back when
+  // its page opens); the strip draws only the taxis on the streets.
+  const n = s.vehicles.length;
+  roomCount.textContent = n ? `${n} ${n === 1 ? 'taxi' : 'taxis'} ready` : 'No taxis yet';
+  const key = taxis.map(v => `${v.id}:${v.horn || ''}`).join(',');
+  if (key === roomKey) return;
+  roomKey = key; roomTaxis = taxis;
+  roomFlow.innerHTML = taxis.map(v => `<span class="rt" data-id="${esc(v.id)}" data-name="${esc(v.name)}" title="${esc(v.name)}">` +
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${VEHICLES[v.horn] || VEHICLES.car}" fill="${color(v.name)}" stroke="currentColor" stroke-width="1.2"/></svg></span>`).join('');
+  if (screen === 'intro') fitRoom();
+}
+// The largest icon at which every taxi fits the cell; at ROOM_LEAST, as many as fit and "+N".
+function fitRoom() {
+  const icons = [...roomFlow.children], n = icons.length, box = roomFlow.parentElement;
+  const fit = (W, H) => {
+    for (let px = Math.min(ROOM_MOST, Math.floor(H)); px >= ROOM_LEAST; px--) {
+      const g = Math.max(2, Math.round(px / 8));
+      const cap = Math.floor((W + g) / (px + g)) * Math.floor((H + g) / (px + g));
+      if (cap >= n || px === ROOM_LEAST) return { px, g, cap };
+    }
+    return { px: ROOM_LEAST, g: 2, cap: 0 };
+  };
+  roomMore.hidden = true;
+  let f = fit(box.clientWidth, box.clientHeight);
+  if (f.cap < n) { // "+N" takes its own room at the cell's end, then the icons fit what is left
+    roomMore.textContent = `+${n - f.cap}`; roomMore.hidden = false;
+    f = fit(box.clientWidth, box.clientHeight);
+    roomMore.textContent = `+${n - f.cap}`;
+  }
+  roomFlow.style.setProperty('--rs', `${f.px}px`); roomFlow.style.gap = `${f.g}px`;
+  icons.forEach((el, i) => { el.hidden = i >= f.cap; });
+}
+const bounces = [];
+let bouncing = null;
+function bounceLater(id) {
+  if (bounces.includes(id)) return;
+  if (bounces.length >= BOUNCE_QUEUE) { roomStats.dropped++; return; }
+  bounces.push(id);
+  if (!bouncing) bounceNext();
+}
+function bounceNext() {
+  const id = bounces.shift();
+  if (id === undefined) { bouncing = null; return; }
+  bounce(id);
+  bouncing = setTimeout(bounceNext, BOUNCE_GAP);
+}
+function bounce(id) {
+  const icon = [...roomFlow.children].find(el => el.dataset.id === id);
+  if (!icon) return; // gone between the read and its turn
+  const el = icon.hidden ? roomMore : icon; // past "+N": the "+N" bounces, with the name
+  roomStats.bounced++;
+  el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
+  el.querySelectorAll('.said').forEach(s => s.remove());
+  const said = el.appendChild(document.createElement('span'));
+  said.className = 'said'; said.textContent = icon.dataset.name;
+  clearTimeout(el.said);
+  el.said = setTimeout(() => { el.classList.remove('bounce'); said.remove(); }, SAID_MS);
+}
+
+// A rush (rush.go): while /state has one, a banner names its stop. It reads every poll, so it
+// goes when the rush does.
+function rushBanner(s) {
+  const el = document.getElementById('rush'), r = s.rush;
+  if (!r) { el.hidden = true; return; }
+  el.textContent = `Rush at ${r.name}!`;
+  el.hidden = false;
+}
+
+// A new hosted taxi: one first seen after the first read shows its
+// name at its dot for NAME_MS, so its owner finds it. As with the honk, the first read only learns
+// who is there, so a reload names no one, and never every dot at once.
+const NAME_MS = 8000;
+const NAMES_MOST = 4, NAMES_BELOW = 100; // names on the map at once; none once the room is past NAMES_BELOW taxis
+const seen = new Set(); // taxi ids read so far
+let learned = false;
+function arrivals(s) {
+  for (const v of s.vehicles) {
+    if (seen.has(v.id)) continue;
+    seen.add(v.id);
+    if (learned && isHosted(v) && !v.parked && drawMap && drawMap.arrive) drawMap.arrive(v.id, v.name);
+  }
+  learned = true;
+}
+
+// The board draws from the first /state and on every read after it. The map starts once, after
+// that first read, which it needs for the landmarks, and only on the main screen: each load counts
+// against the daily Maps cap, so the intro loads none, and going back to the intro and on again
+// keeps the map already loaded.
+let last = null, drawMap = null, mapStarted = false;
+async function startMap() {
+  mapStarted = true;
+  try { await loadMaps(); drawMap = makeMap(last); drawMap(last); }
+  catch (e) { notice(`No map: ${e.message} ${KEEPS}`); }
+}
+
+// Which screen shows: the intro or the main screen. A tab keeps its
+// screen over a reload (sessionStorage), so a reload mid-game does not send the room back to the
+// intro. A new tab opens on the intro, except a window as narrow as a phone, which opens on the
+// main screen: a phone comes here from the join page to find its taxi. #main or #intro in the
+// address opens that screen in any window. Anyone at the screen can step through; no one is held.
+const SCREEN_KEY = 'rush-screen';
+const kept = () => { try { return sessionStorage.getItem(SCREEN_KEY); } catch (e) { return null; } };
+// The screen the address asks for, taken out of the address once read.
+const askedFor = () => {
+  const s = location.hash === '#main' || location.hash === '#intro' ? location.hash.slice(1) : '';
+  if (s) history.replaceState(null, '', location.pathname + location.search);
+  return s;
+};
+let screen = askedFor() || kept() || (matchMedia('(max-width: 800px)').matches ? 'main' : 'intro');
+addEventListener('hashchange', () => { const s = askedFor(); if (s) show(s); });
+function show(s) {
+  screen = s;
+  try { sessionStorage.setItem(SCREEN_KEY, s); } catch (e) { /* a browser that keeps nothing: this load only */ }
+  document.body.dataset.screen = s;
+  document.getElementById('intro').hidden = s !== 'intro';
+  document.getElementById('main').hidden = s !== 'main';
+  play();
+  if (s === 'intro') { fitIntro(); return; }
+  if (last) { drawBoard(last); if (!mapStarted) startMap(); }
+}
+const ready = document.getElementById('ready');
+document.getElementById('intro-next').addEventListener('click', () => ready.showModal());
+document.getElementById('ready-wait').addEventListener('click', () => ready.close());
+document.getElementById('ready-go').addEventListener('click', () => { ready.close(); show('main'); });
+document.getElementById('to-intro').addEventListener('click', () => show('intro'));
+// Two at a time: at most two switches are on. Turn on a third and the one turned on longest ago flips
+// off by itself. Fast and cheap start on, fast the older. Each set of three keeps its own state, for
+// this load only; nothing is stored and nothing goes to the referee.
+function switches(group) {
+  const picked = ['fast', 'cheap']; // on, oldest first
+  const buttons = [...group.querySelectorAll('button[data-pick]')];
+  const draw = () => {
+    for (const b of buttons) {
+      const on = picked.includes(b.dataset.pick);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+    }
+  };
+  const flip = k => {
+    const i = picked.indexOf(k);
+    if (i >= 0) picked.splice(i, 1);
+    else { picked.push(k); if (picked.length > 2) picked.shift(); }
+    draw();
+  };
+  for (const b of buttons) b.addEventListener('click', () => { flip(b.dataset.pick); group.dispatchEvent(new Event('flip')); });
+  draw();
+  // The next step of the play: turn on the first one that is off, by the same rule as a click.
+  const step = () => flip(buttons.find(b => !picked.includes(b.dataset.pick)).dataset.pick);
+  return { step };
+}
+// On the intro the three play by themselves:
+// every PLAY ms (3 s or more) the one that is off flips on, and the one on longest flips off. A
+// click works as on the main screen and the play goes on from there. It plays only while the intro
+// shows, and not at all for a viewer who asks for less motion: then two stay on, still.
+const PLAY = 3200;
+const trade = document.getElementById('trade'), tradeSwitches = switches(trade);
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let playing = null;
+function play() {
+  clearInterval(playing); playing = null;
+  if (screen === 'intro' && !still.matches) playing = setInterval(tradeSwitches.step, PLAY);
+}
+trade.addEventListener('flip', play); // a click starts the count again
+still.addEventListener('change', play);
+show(screen);
+
+async function poll() {
+  try {
+    last = await (await fetch('/state')).json();
+    drawBoard(last);
+    drawRoom(last);
+    honks(last);
+    rushBanner(last);
+    arrivals(last);
+    if (screen === 'main' && !mapStarted) startMap(); else if (drawMap) drawMap(last);
+  } catch (e) { /* referee restarting */ }
+  setTimeout(poll, POLL);
+}
+poll();
+</script>
+</body>
+</html>

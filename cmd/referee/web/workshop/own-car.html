@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Write your own car</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="own">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>Write your own car</h1>
+<p class="lede">Your 30-minute start is on the stock car. After it, whether you stay on or come back later, any service may play,
+  in any language, as long as it answers one request. The dispatch sends <code>POST /move</code> and expects JSON back within 800 ms.
+  <span data-if="gameEnds">The game and this guide stop at <span data-fill="gameEnds">the time your host gives</span>.</span></p>
+
+<h2>What you receive</h2>
+<div class="code out"><pre><code>{
+  "you": { "id": "v12", "name": "YOUR-NAME", "at": "station", "score": 140 },
+  "passengers": [
+    { "id": "p9", "from": "station", "to": "park", "fare": 64, "expires_in_s": 42.0 }
+  ],
+  "travel_s": { "park": 31.2, "old-town": 9.4 },
+  "rivals_at": { "station": 3 },
+  "dash": {
+    "score": 140, "rank": 2, "of": 5, "windowed": true, "points": 38,
+    "deliveries": 4, "asks": 120, "missed": 3, "why": { "timeout": 3 },
+    "latency_ms": 212.5, "cost_paid": 310,
+    "cost": { "per_min": 25, "band": "near", "factor": 1,
+              "over": false, "readable": true },
+    "recent": [ { "at": "2026-12-12T11:41:07Z", "kind": "delivery", "what": "+34" } ]
+  }
+}</code></pre></div>
+<p><code>dash</code> is your own row, for a dashboard such as the stock car's. A taxi at its own address gets it; <code>why</code>, <code>cost</code> and <code>recent</code> can be missing. <b>Ignore every field you do not use</b>: a parser that refuses unknown fields misses every turn.</p>
+<ul>
+  <li><b>Landmark ids</b> are the keys of <code>travel_s</code>. The landmark you stand at (<code>you.at</code>) is not among them. All ids: <code>GET /state</code> on the dispatch lists them under <code>landmarks</code>; in a terminal, <code>curl -s DISPATCH-ADDRESS/state</code>. The ids in the examples (<code>station</code>, <code>park</code>, <code>old-town</code>) are made up: never hard-code them.</li>
+  <li><b>Units:</b> <code>travel_s</code> and <code>expires_in_s</code> are both real seconds, from now. <code>fare</code> is points. <code>score</code> is points.</li>
+  <li><code>passengers</code> lists everyone waiting, wherever they stand. <code>travel_s</code> is the time from where you stand. For a passenger at your own landmark, the trip takes <code>travel_s[to]</code>.</li>
+</ul>
+
+<h2>What you answer</h2>
+<div class="code out"><pre><code>{ "action": "pickup", "passenger": "p9" }
+{ "action": "goto", "landmark": "old-town" }
+{ "action": "wait" }</code></pre></div>
+<p>The landmark ids above are examples. The ids you receive and may answer with are the landmarks of the city the dispatch plays in: <code>GET /state</code> on the dispatch lists them.</p>
+<p>A reply counts only if the status is <code>200</code> and the body is that JSON, inside the deadline, and at most 4096 bytes (4 KB): the dispatch reads no more. Anything else is a missed turn, the same as a late answer.</p>
+<p>What makes an answer valid:</p>
+<ul>
+  <li><code>pickup</code> works only for a passenger who is still waiting and whose <code>from</code> is the landmark you stand at (<code>you.at</code>). Anyone else's pickup is ignored.</li>
+  <li><code>goto</code> works only for a known landmark other than the one you stand at. Your own landmark is ignored.</li>
+  <li>Anything else that is valid JSON, a wrong id included, counts as <code>wait</code>: nothing happens, and no error comes back.</li>
+  <li>One request is open to your car at a time, and it is not asked again within a second. There are no retries.</li>
+</ul>
+
+<h2>Any public HTTPS service may play</h2>
+<p>Cloud Run is one way to run a taxi, not the only one. The open class is in the session: a service on another cloud, on a server of your own or behind a tunnel plays in the same game, as long as it answers <code>POST /move</code> as above. Register it like any other taxi, with the room's join code from the big screen, and its public address as <code>url</code>:</p>
+<div class="code"><pre><code>NAME=$(curl -s {{referee}}/name); echo "$NAME"
+curl -s {{referee}}/register \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"'"$NAME"'","url":"https://taxi.example.com","code":"JOIN-CODE"}'</code></pre></div>
+<p>The join code is always needed: without it the dispatch answers <code>403</code>. Re-pointing a taxi (the same name and your token, a new address) goes through the same code and the same checks as registering one. The dispatch sends no Google identity token to an address outside <code>.run.app</code>, so an open service answers whoever calls it. The dispatch cannot read an open service, so it pays as if at the ceiling, 180 points a minute in <code>europe-west4</code>. One address gets one taxi: a second name at the same address is refused with <code>409</code>.</p>
+
+<h3>The address rules</h3>
+<p>The dispatch must never be talked into calling something on its own side, so it refuses an address in these cases. The answer is <code>400</code> with <code>url refused:</code> and the reason.</p>
+<div class="table"><table>
+  <tr><th>Refused</th><th>Examples</th></tr>
+  <tr><td>Not <code>https</code></td><td><code>http://taxi.example.com</code></td></tr>
+  <tr><td>A user or password in the address</td><td><code>https://user:pw@taxi.example.com</code></td></tr>
+  <tr><td>Loopback</td><td><code>127.0.0.0/8</code>, <code>::1</code></td></tr>
+  <tr><td>Private</td><td><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></td></tr>
+  <tr><td>Link-local, the metadata server's range among them</td><td><code>169.254.0.0/16</code> (the metadata server is <code>169.254.169.254</code>), <code>fe80::/10</code></td></tr>
+  <tr><td>Unique-local IPv6</td><td><code>fc00::/7</code></td></tr>
+  <tr><td>Carrier-grade NAT</td><td><code>100.64.0.0/10</code></td></tr>
+  <tr><td>Unspecified</td><td><code>0.0.0.0</code>, <code>::</code></td></tr>
+  <tr><td>Multicast, and the "this network" range</td><td><code>224.0.0.0/4</code>, <code>ff00::/8</code>, <code>0.0.0.0/8</code></td></tr>
+  <tr><td>A name ending <code>.internal</code></td><td><code>metadata.google.internal</code></td></tr>
+  <tr><td>A name that does not resolve</td><td></td></tr>
+</table></div>
+<p>A name is looked up and every address it gives must pass: one refused address refuses the name. The dispatch checks again on every call, against the address it is about to connect to, so a name that later points at one of these ranges is refused then: the taxi misses its turns. It does not follow redirects either. A <code>301</code> or <code>302</code> from your service is a missed turn, so register the final address.</p>
+
+<h2>Deploy from source on Cloud Run</h2>
+<p>Put your code and a <code>Dockerfile</code> in one folder and let Cloud Build make the image:</p>
+<div class="code"><pre><code>gcloud run deploy my-taxi --source . --max-instances 1 --allow-unauthenticated</code></pre></div>
+<p>If your car is <a href="05-tune.html#private">private</a>, use <code>--no-allow-unauthenticated</code> instead, or it is public again.</p>
+<p>The address stays the same, so the dispatch keeps asking the same car. If you have not registered it yet, use <code>$CAR_URL</code> from <a href="03-deploy.html">step 3</a>: the dispatch cannot read your settings behind an address ending in <code>.a.run.app</code>.</p>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

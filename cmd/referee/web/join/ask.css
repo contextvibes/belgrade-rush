@@ -1,0 +1,9 @@
+/* Ask the host, on the join page: one column, a phone first. Values
+   from /tokens.css only, as join.css. */
+.ask { margin: 0 0 var(--s-5); padding: var(--s-5); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-2); }
+.ask label { margin-top: 0; }
+.ask textarea { display: block; width: 100%; padding: var(--s-3) var(--s-4); background: var(--bg); color: var(--ink); border: var(--b-1) solid var(--line); border-radius: var(--r-1);
+  font: var(--t-3)/var(--lh-snug) var(--font-body); resize: vertical; }
+.ask textarea:focus-visible { border-color: var(--blue); }
+.ask .ask-count { text-align: right; font-variant-numeric: tabular-nums; }
+.ask .btn { width: 100%; }

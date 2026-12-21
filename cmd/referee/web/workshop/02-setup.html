@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>2. Set up your project</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="setup">
+<main class="main" id="main"><div class="content">
+<div class="step-head"></div>
+<h1>Set up your project</h1>
+<p class="lede">Everything you build today runs in your own Google Cloud project, paid from your own credit. By the end of this step
+  you have a terminal pointed at that project, with <a class="term" href="glossary.html#cloud-run">Cloud Run</a> switched on.</p>
+
+<h2>Open a terminal</h2>
+<div class="tabs" data-tabs="shell">
+  <div class="tabs-nav" role="tablist" aria-label="Where you run commands">
+    <button class="tab">Cloud Shell (recommended)</button>
+    <button class="tab">Your own laptop</button>
+  </div>
+  <div class="panel" role="tabpanel">
+    <p>Open <a href="https://shell.cloud.google.com/" target="_blank" rel="noopener">Cloud Shell</a>, signed in with the account you claimed with. It opens in a new tab, with
+      <a class="term" href="glossary.html#gcloud"><code>gcloud</code></a> installed. Nothing to install. Asked to authorise? Press <b>Authorise</b>.</p>
+  </div>
+  <div class="panel" role="tabpanel" hidden>
+    <p>Install the Google Cloud CLI from <a href="https://cloud.google.com/sdk/docs/install" target="_blank" rel="noopener">cloud.google.com/sdk/docs/install</a>, then sign in:</p>
+    <div class="code"><pre><code>gcloud auth login</code></pre></div>
+    <p>Every command on these pages is written for a bash or zsh shell. On Windows, use Cloud Shell instead.</p>
+  </div>
+</div>
+<p>On this page: copy a block, paste it in the terminal, and press Enter. Nothing in a block needs changing. If it needs something from you, it asks.</p>
+
+<h2>Create a project</h2>
+<p>This makes a <a class="term" href="glossary.html#project">project</a> with a name of its own, and tells <code>gcloud</code> to use it. You can do this while the credit from <a href="01-credit.html">step 1</a> is still on its way.</p>
+<div class="code"><pre><code>PROJECT=taxi-$(date +%s)-$RANDOM
+gcloud projects create "$PROJECT" --name="My taxi" &amp;&amp;
+  gcloud config set project "$PROJECT"</code></pre></div>
+<p>Rather click? <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Create a project in the console</a>, then <a href="#have-project">point <code>gcloud</code> at it</a>.</p>
+<div class="note warn"><strong>One project per person</strong><p>Your car, its traffic and its bill all live in this project. Do not share it with your neighbour; the dispatch tells cars apart by their address.</p></div>
+<p>Then the <a class="term" href="glossary.html#region">region</a> every later command means:</p>
+<div class="code"><pre><code>gcloud config set run/region {{region}}</code></pre></div>
+<div class="note info"><strong>Region is a lever</strong><p>Far-away regions will cost you fewer points, and their answers arrive later. Start with the region above; you can move in step 5.</p></div>
+
+<h2>Link your credit</h2>
+<p>The credit is in a <a class="term" href="glossary.html#billing-account">billing account</a>. This lists yours, asks which one, and links your project to it. The list comes first. Its <b>ACCOUNT_ID</b> column holds the code you may be asked for, three groups of letters and digits like <code>0X0X0X-0X0X0X-0X0X0X</code>: copy the one on the line with your credit's name from that list, and paste it when it asks.</p>
+<div class="code"><pre><code>{
+  gcloud billing accounts list --filter=open=true
+  BILLING=$(gcloud billing accounts list --filter=open=true \
+    --format='value(name.basename())')
+  case $BILLING in
+    '') ;;
+    *[[:space:]]*) printf 'ACCOUNT_ID of the one with your credit: '
+      read -r BILLING ;;
+    *) printf 'Is this the one with your credit? y or n: '
+      read -r OK
+      case $OK in [yY]*) ;; *) BILLING= ;; esac ;;
+  esac
+  if [ -n "$BILLING" ]; then
+    gcloud billing projects link "$(gcloud config get-value project)" \
+      --billing-account="$BILLING"
+  else
+    echo 'Nothing is linked yet. Wait for your credit, then run this again.'
+  fi
+}</code></pre></div>
+<p>It worked when you see <code>billingEnabled: true</code>.</p>
+<div class="note stop"><strong>Not your own card</strong><p>An account of your own is billed to your own card. Not sure which one has the credit? On the claim page of <a href="01-credit.html">step 1</a>, press <b>Open Billing Account</b>: it opens the right one. Compare the names.
+  Not in the list? Answer <code>n</code>, or press Enter. Wait a minute and run the block again.</p></div>
+<p>Rather click? Open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener">Billing in the console</a> with your project picked at the top, choose <b>Link a billing account</b>, and pick the one that holds your credit.</p>
+
+<h2>Switch on the services</h2>
+<p>The car needs two. The first time takes up to a minute.</p>
+<div class="code"><pre><code>gcloud services enable run.googleapis.com cloudbuild.googleapis.com</code></pre></div>
+
+<ul class="tasks">
+  <li class="head">Done when</li>
+  <li><label><input type="checkbox"><span><code>gcloud config list</code> shows your project and region.</span></label></li>
+  <li><label><input type="checkbox"><span>Your project is linked to the billing account that holds your credit.</span></label></li>
+  <li><label><input type="checkbox"><span>The enable command finished without an error.</span></label></li>
+  <li><label><input type="checkbox"><span>You have the join code from the foot of the big screen.</span></label></li>
+</ul>
+
+<h2>If something's off</h2>
+<details class="fix"><summary>"Billing account not found" or "billing is disabled"</summary><div>
+  <p>The project is not linked to your credit. Run the block under <b>Link your credit</b> again, then the enable command.</p></div></details>
+<details class="fix"><summary>"Cloud billing quota exceeded"</summary><div>
+  <p>That billing account has as many projects as it may have. Use a project that is already linked to it. In the same terminal, this lists them and asks which one:</p>
+  <div class="code"><pre><code>{
+  gcloud billing projects list --billing-account="$BILLING"
+  printf 'PROJECT_ID of one of these: '; read -r PROJECT
+  [ -z "$PROJECT" ] || gcloud config set project "$PROJECT"
+}</code></pre></div>
+  <p>That project is linked already: go on with <b>Switch on the services</b>. Is it on your own card, or is the list empty? <a href="01-credit.html#hosted">Take a hosted taxi</a>.</p></div></details>
+<details class="fix" id="have-project"><summary>I have a project already, or I opened a new terminal</summary><div>
+  <p>A new Cloud Shell tab forgets your project and region. This lists your projects, asks which one, and sets both:</p>
+  <div class="code"><pre><code>{
+  gcloud projects list
+  printf 'PROJECT_ID of yours: '; read -r PROJECT
+  [ -z "$PROJECT" ] || gcloud config set project "$PROJECT"
+  gcloud config set run/region {{region}}
+}</code></pre></div></div></details>
+<details class="fix"><summary>The project is not made, and the error names the Terms of Service</summary><div>
+  <p>Your account is new to Google Cloud. Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">the console</a> once, accept the terms, and run the block again.</p></div></details>
+<details class="fix"><summary>Cloud Shell asks me to authorise</summary><div>
+  <p>Press <b>Authorise</b>. Cloud Shell asks once per session before it acts as your account.</p></div></details>
+<details class="fix"><summary>I have several Google accounts and the wrong one is active</summary><div>
+  <p>See which account <code>gcloud</code> is using:</p>
+  <div class="code"><pre><code>gcloud auth list</code></pre></div>
+  <p>The wrong one in Cloud Shell? Open Cloud Shell in a window where only the right account is signed in. On your own laptop, sign in again and pick the right one:</p>
+  <div class="code"><pre><code>gcloud auth login</code></pre></div></div></details>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+bin/
+cache/
+e2e/node_modules/
+e2e/test-results/
+e2e/screenshots/
+e2e/playwright-report/
+.DS_Store
+.env

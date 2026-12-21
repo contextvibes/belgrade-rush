@@ -1,0 +1,16 @@
+/* A hosted taxi's dashboard: the join page's look (join.css), wider, for a laptop. Every
+   value comes from /tokens.css (cmd/referee/site_test.go checks that). */
+.dash { max-width: var(--content); }
+.dash h2 { margin: var(--s-6) 0 var(--s-2); font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--s-8) * 2), 1fr)); gap: var(--s-3); margin-bottom: var(--s-5); }
+.tile { padding: var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-2); }
+.tile .t-head { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.tile .big { margin-top: var(--s-1); font-variant-numeric: tabular-nums; }
+.tile .hint { margin-top: var(--s-1); }
+.list { width: 100%; border-collapse: collapse; font-size: var(--t-2); font-variant-numeric: tabular-nums; }
+.list th, .list td { padding: var(--s-1) var(--s-3) var(--s-1) 0; text-align: left; border-bottom: var(--b-1) solid var(--line); }
+.list th { font-weight: 500; color: var(--ink-2); }
+.list .none { color: var(--ink-2); }
+.list .ok { color: var(--green); }
+.list .bad { color: var(--red); font-weight: 500; }
+.dash .row { margin-top: var(--s-6); }

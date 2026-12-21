@@ -1,0 +1,73 @@
+/* The host console on /watch: the host's working screen during
+   the session, on a phone held while presenting. Light whatever the device's scheme: the block carries
+   data-theme="day", so every token below takes its light value from /tokens.css. Values from the
+   tokens only, as watch.css. Loaded by questions.js, only in a browser given the host key.
+
+   Top to bottom: the live line, the countdown to lunch large (both in a bar that stays at the top
+   as the list scrolls; the lunch moves open only on a deliberate tap), "On screen", the inbox, and
+   Keep screen on at the foot. Read at arm's length: question text 20 px with a loose line height,
+   the taxi name smaller above it, each button a tap target of 48 px or more. */
+.host-view { background: var(--bg); color: var(--ink); }
+.host-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4); background: var(--surface); border-bottom: var(--b-1) solid var(--line); }
+.host-live { width: 100%; font: 500 var(--t-3)/var(--lh-snug) var(--font-body); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.host-live::before { content: ''; display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--s-2); border-radius: var(--r-round); background: var(--green); }
+.host-live[data-state=bad]::before { background: var(--red); }
+.host-lunch { flex: 1; min-width: 0; font: 700 var(--t-7)/var(--lh-head) var(--font-display); font-variant-numeric: tabular-nums; }
+.host-lunch .lunch-to { font-size: var(--t-4); }
+.host-open { min-height: var(--s-7); padding: 0 var(--s-4); background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line);
+  border-radius: var(--r-1); font: 500 var(--t-3)/var(--lh-snug) var(--font-body); cursor: pointer; }
+.host-open[aria-expanded=true] { border: var(--b-2) solid var(--ink); }
+.host-bar .clock-at { width: 100%; font: 500 var(--t-2)/var(--lh-snug) var(--font-body); color: var(--ink-2); }
+.host-bar .clock-at:empty, .host-bar .clock-said:empty { display: none; }
+.lunch-moves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); width: 100%; }
+.lunch-moves .btn { min-height: var(--s-7); padding: 0 var(--s-3); background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line);
+  border-radius: var(--r-1); font: 500 var(--t-4)/var(--lh-snug) var(--font-body); }
+.lunch-moves .btn[data-move=reset] { grid-column: 1 / -1; }
+.host-bar .clock-said { width: 100%; font-size: var(--t-2); color: var(--ink-2); }
+
+.q-host { max-width: var(--page); margin: 0 auto; padding: var(--s-4); display: grid; gap: var(--s-3); border-bottom: var(--b-1) solid var(--line); }
+.q-head { display: flex; align-items: baseline; gap: var(--s-3); }
+.q-head h2 { font: 700 var(--t-5)/var(--lh-head) var(--font-display); }
+.q-count { font: 500 var(--t-3)/var(--lh-snug) var(--font-body); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.q-said:empty { display: none; }
+.q-said, .q-none { font-size: var(--t-3); color: var(--ink-2); }
+.q-list { list-style: none; display: grid; gap: var(--s-3); padding: 0; margin: 0; }
+.q-item { display: grid; gap: var(--s-2); padding: var(--s-4); background: var(--surface); color: var(--ink);
+  border: var(--b-1) solid var(--line); border-radius: var(--r-2); font: var(--t-4)/var(--lh-body) var(--font-body); }
+.q-taxi { font: 700 var(--t-3)/var(--lh-snug) var(--font-body); color: var(--ink-2); }
+.q-text { overflow-wrap: anywhere; }
+.q-moves { display: grid; grid-template-columns: 2fr 1fr; gap: var(--s-2); margin-top: var(--s-1); }
+.q-moves button, .q-done { min-height: var(--s-7); padding: 0 var(--s-3); border-radius: var(--r-1); font: 700 var(--t-3)/var(--lh-snug) var(--font-body); cursor: pointer; }
+.q-add { background: var(--action); color: var(--on-action); border: 0; }
+.q-dismiss { background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line); }
+.q-moves button:disabled, .q-done:disabled { opacity: 0.5; cursor: default; }
+
+/* On screen: the big screen's queue, small, the first with Done. */
+.q-on { display: grid; gap: var(--s-2); padding: var(--s-3); border: var(--b-2) solid var(--action); border-radius: var(--r-2); background: var(--surface); }
+.q-on-label { font: 700 var(--t-2)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.q-on-list { list-style: none; display: grid; gap: var(--s-2); padding: 0; margin: 0; }
+.q-on-list li { display: grid; padding-top: var(--s-2); border-top: var(--b-1) solid var(--line); grid-template-columns: 1fr auto; column-gap: var(--s-3); align-items: center; font: var(--t-2)/var(--lh-snug) var(--font-body); }
+.q-on-list .q-taxi { grid-column: 1; font-size: var(--t-2); }
+.q-on-list .q-text { grid-column: 1; }
+.q-on-now .q-text { font-size: var(--t-3); }
+.q-on-next { color: var(--ink-2); }
+.q-on-list li:first-child { padding-top: 0; border-top: 0; }
+.q-done { grid-column: 2; grid-row: 1 / span 2; background: var(--ink); color: var(--surface); border: 0; }
+.host-foot { max-width: var(--page); margin: 0 auto; padding: var(--s-3) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom)); }
+.host-wake { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-7); font: 500 var(--t-3)/var(--lh-snug) var(--font-body); color: var(--ink-2); }
+.host-wake input { width: var(--s-5); height: var(--s-5); accent-color: var(--action); }
+.host-wake-note { width: 100%; font: 500 var(--t-3)/var(--lh-snug) var(--font-body); color: var(--ink); }
+.q-host[hidden], .q-host [hidden], .host-view [hidden] { display: none !important; }
+
+/* Clear the game: set apart at the foot, red, behind a confirm. */
+.host-clear { max-width: var(--page); margin: var(--s-6) auto 0; padding: var(--s-5) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom)); border-top: var(--b-2) solid var(--line); display: grid; gap: var(--s-3); }
+.clear-open, .clear-yes, .clear-no { min-height: var(--s-7); padding: 0 var(--s-4); border-radius: var(--r-1); font: 700 var(--t-3)/var(--lh-snug) var(--font-body); cursor: pointer; }
+.clear-open { background: var(--surface); color: var(--ink); border: var(--b-2) solid var(--red); }
+.clear-q { font: 700 var(--t-4)/var(--lh-snug) var(--font-body); }
+.clear-moves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-2); }
+.clear-yes { background: var(--ink); color: var(--surface); border: var(--b-3) solid var(--red); }
+.clear-no { background: var(--surface); color: var(--ink); border: var(--b-1) solid var(--line); }
+.clear-yes:disabled, .clear-no:disabled { opacity: 0.5; cursor: default; }
+.clear-said:empty { display: none; }
+.clear-said { font: 500 var(--t-3)/var(--lh-snug) var(--font-body); color: var(--ink-2); }

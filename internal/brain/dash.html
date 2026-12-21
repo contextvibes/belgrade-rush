@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>My taxi</title>
+<style>
+  :root { --bg:#fff; --fg:#1b1b1f; --mute:#6b6b76; --card:#f3f3f6; --ok:#137333; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16161a; --fg:#ececf1; --mute:#9a9aa6; --card:#232329; --ok:#6dd58c; --bad:#ff8a80; } }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:720px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 2px; }
+  h2 { font-size:14px; margin:20px 0 6px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; }
+  .sub, .mute { color:var(--mute); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+  .card { background:var(--card); border-radius:10px; padding:12px; }
+  .big { font-size:30px; font-weight:600; line-height:1.1; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:4px 8px 4px 0; border-bottom:1px solid var(--card); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); font-weight:600; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="name">My taxi</h1>
+  <div class="sub" id="sub">Waiting for the dispatch's first ask.</div>
+
+  <div class="grid">
+    <div class="card"><div class="mute">Score</div><div class="big" id="score">-</div><div class="mute" id="points"></div></div>
+    <div class="card"><div class="mute">Place in its class</div><div class="big" id="rank">-</div><div class="mute" id="of"></div></div>
+    <div class="card"><div class="mute">Running cost</div><div class="big" id="cost">-</div><div class="mute" id="costnote"></div></div>
+    <div class="card"><div class="mute">Fares</div><div class="big" id="fares">-</div><div class="mute">delivered</div></div>
+    <div class="card"><div class="mute">Answers</div><div class="big" id="answers">-</div><div class="mute" id="answernote"></div></div>
+  </div>
+
+  <h2>Fares and answers, as the dispatch saw them</h2>
+  <table><tbody id="events"><tr><td class="mute">Nothing yet.</td></tr></tbody></table>
+
+  <h2>The last asks this car received</h2>
+  <table>
+    <thead><tr><th>Time</th><th>At</th><th>Waiting</th><th>It answered</th><th>ms</th></tr></thead>
+    <tbody id="asks"><tr><td colspan="5" class="mute">None yet.</td></tr></tbody>
+  </table>
+  <p class="mute" id="foot"></p>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const set = (id, text) => { $(id).textContent = text; };
+const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour12: false });
+
+function row(cells, cls) {
+  const tr = document.createElement("tr");
+  cells.forEach((c, i) => {
+    const td = document.createElement("td");
+    td.textContent = c;
+    if (cls && i === cls.col) td.className = cls.name;
+    tr.appendChild(td);
+  });
+  return tr;
+}
+
+function answerText(a) {
+  if (a.action === "pickup") return "pick up " + (a.passenger || "");
+  if (a.action === "goto") return "go to " + (a.landmark || "");
+  return a.action || "?";
+}
+
+function paint(d) {
+  set("name", d.name || "My taxi");
+  set("foot", "The " + d.strategy + " strategy. This page keeps what happened since " + clock(d.since) +
+    " and starts again when the car restarts; the dispatch keeps the score.");
+  if (!d.asked) { set("sub", "Waiting for the dispatch's first ask. Register this address in the guide's step 4."); }
+  else { set("sub", d.asked + " asks received since " + clock(d.since) + "."); }
+
+  const r = d.dash;
+  if (r) {
+    set("score", r.score);
+    set("points", r.windowed ? r.points + " points in the window" : "");
+    set("rank", "#" + r.rank);
+    set("of", "of " + r.of + " " + (r.of === 1 ? "taxi" : "taxis") + (r.windowed ? ", by the window" : ""));
+    if (r.cost) {
+      set("cost", r.cost.per_min + " a minute");
+      set("costnote", r.cost.band + (r.cost.readable ? "" : ", not readable") + (r.cost.over ? ", over: " + (r.cost.why || "") : "") + ", " + r.cost_paid + " paid");
+    } else { set("cost", "-"); set("costnote", "not priced yet"); }
+    set("fares", r.deliveries);
+    set("answers", (r.asks - r.missed) + " / " + r.asks);
+    const why = Object.keys(r.why || {}).sort().map((k) => k + " " + r.why[k]).join(", ");
+    set("answernote", r.missed ? "valid; missed " + why : "valid");
+    const ev = $("events");
+    ev.replaceChildren();
+    (r.recent || []).slice().reverse().forEach((e) => {
+      const miss = e.kind === "missed";
+      ev.appendChild(row([clock(e.at), miss ? "no valid answer" : "fare delivered", e.what], { col: 2, name: miss ? "bad" : "ok" }));
+    });
+    if (!ev.children.length) ev.appendChild(row(["Nothing yet."]));
+  }
+
+  const asks = $("asks");
+  asks.replaceChildren();
+  d.asks.forEach((a) => {
+    asks.appendChild(row([clock(a.at), a.landmark, a.passengers + " passengers", answerText(a.answer), a.ms.toFixed(1)]));
+  });
+  if (!d.asks.length) asks.appendChild(row(["None yet."]));
+}
+
+async function tick() {
+  try {
+    const res = await fetch("dash.json", { cache: "no-store" });
+    if (res.ok) paint(await res.json());
+  } catch (e) { /* the next tick tries again */ }
+}
+tick();
+setInterval(tick, 2000);
+</script>
+</body>
+</html>

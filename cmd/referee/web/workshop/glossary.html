@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Glossary</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body data-page="glossary">
+<main class="main" id="main"><div class="content">
+<h1>Glossary</h1>
+<p class="lede">The words these pages use, in one place.</p>
+<dl class="terms">
+  <dt id="brain">Brain</dt><dd>Your service. It decides where your taxi goes next; it never moves the taxi itself.</dd>
+  <dt id="referee">Dispatch</dt><dd>The one service that owns every position and every score. It asks each brain for a move and moves the taxis.</dd>
+  <dt id="interface">Interface</dt><dd>What two programs agree on, and nothing more. Here: the one request the dispatch sends a brain, and the answers it may give. <a href="referee-and-taxi.html#interface">The dispatch and your taxi</a> explains it.</dd>
+  <dt id="missed-turn">Missed turn</dt><dd>An answer that arrives after the dispatch's 800 ms, or is not a <code>200</code> with JSON. The taxi waits about a second for the next turn, and loses no points.</dd>
+  <dt id="fare">Fare</dt><dd>A passenger delivered. Its points depend on the distance, and it expires if nobody picks it up.</dd>
+  <dt id="join-code">Join code</dt><dd>The room's code, at the foot of the big screen. Registering needs it. Outside the room, the host gives it.</dd>
+  <dt id="token">Token</dt><dd>The secret the dispatch gives your car at registration. It proves the car is yours.</dd>
+  <dt id="gcloud">gcloud</dt><dd>The Google Cloud command-line tool. Cloud Shell has it; every command on these pages that starts with <code>gcloud</code> runs through it.</dd>
+  <dt id="curl">curl</dt><dd>A command-line tool that sends one web request and prints the answer. Registering with the dispatch uses it.</dd>
+  <dt id="project">Project</dt><dd>Your own space in Google Cloud: your services, their traffic and their bill live in it. It has an ID such as <code>taxi-1760000000-12345</code> and a <b>project number</b>, which is part of your car's long address.</dd>
+  <dt id="billing-account">Billing account</dt><dd>What pays for a project. Your event credit sits in one; a project must be linked to it to use the credit. Its <b>ACCOUNT_ID</b> looks like <code>0X0X0X-0X0X0X-0X0X0X</code>.</dd>
+  <dt id="policy-binding">Policy binding</dt><dd>One line of IAM: this account has this role on this service. Deploying the stock car adds one so the dispatch may read your service's settings.</dd>
+  <dt id="service-account">Service account</dt><dd>An account for a program, not a person. The dispatch has one, an address like <code>name@project.iam.gserviceaccount.com</code>, and your service gives it read access.</dd>
+  <dt id="vcpu">vCPU</dt><dd>One virtual processor core, the unit Cloud Run sizes a service in and the dispatch prices it in.</dd>
+  <dt id="artifact-registry">Artifact Registry</dt><dd>Google Cloud's store for container images. The stock car's image address names one; Cloud Run pulls the image from it.</dd>
+  <dt id="execution-environment">Execution environment</dt><dd>The sandbox a Cloud Run container runs in, <code>gen1</code> or <code>gen2</code>. The tuning page mentions <code>gen1</code> as a fallback for a very small size.</dd>
+  <dt id="a-run-app">Two addresses (<code>.a.run.app</code>)</dt><dd>Cloud Run gives a service two addresses. The one ending in <code>.a.run.app</code> is short and hides your project number; the one that ends in <code>.run.app</code> and has the project number and region in it is the one the dispatch can read your settings from. Register the long one.</dd>
+  <dt id="cloud-run">Cloud Run</dt><dd>Google Cloud's service for running a container behind an HTTPS address, scaled by the requests that arrive.</dd>
+  <dt id="cloud-shell">Cloud Shell</dt><dd>A terminal in the browser with <code>gcloud</code> installed and signed in.</dd>
+  <dt id="cloud-build">Cloud Build</dt><dd>Builds a container image from your source in Google Cloud. <code>gcloud run deploy --source</code> uses it.</dd>
+  <dt id="image">Container image</dt><dd>Your program and everything it needs, packed so it runs the same anywhere.</dd>
+  <dt id="revision">Revision</dt><dd>One version of a Cloud Run service. Every deploy or update makes a new one.</dd>
+  <dt id="instance">Instance</dt><dd>One running copy of your container. Cloud Run adds them under load, up to your maximum. One taxi needs one.</dd>
+  <dt id="concurrency">Concurrency</dt><dd>How many requests one instance handles at the same time.</dd>
+  <dt id="cold-start">Cold start</dt><dd>The slow first answer of a new instance while it starts.</dd>
+  <dt id="region">Region</dt><dd>Where in the world your service runs. Farther from the dispatch means later answers.</dd>
+  <dt id="iam">IAM</dt><dd>Who may do what in Google Cloud. <code>roles/run.viewer</code> lets the dispatch read your service's settings and nothing more. <code>roles/run.invoker</code> lets it call a <a href="05-tune.html#private">private car</a>.</dd>
+  <dt id="routes">Routes API</dt><dd>Google Maps Platform's routing. The dispatch uses it for the streets and travel times of the city, with traffic.</dd>
+  <dt id="maps-js">Maps JavaScript API</dt><dd>The map on the big screen.</dd>
+  <dt id="gemini">Gemini</dt><dd>Google's AI model. Step 6 suggests asking it for advice or code in Google AI Studio.</dd>
+</dl>
+</div></main>
+<script src="config.js"></script>
+<script src="workshop.js"></script>
+</body>
+</html>

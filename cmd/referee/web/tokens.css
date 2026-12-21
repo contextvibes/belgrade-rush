@@ -1,0 +1,124 @@
+/* Design tokens: the one source of every colour, type size, space, radius and size on the
+   site. The guide (/workshop/), the big screen (/) and the style page (/style/) read them
+   and hold no value of their own. The rules are in docs/style-guide.md.
+
+   Themes. Each colour is one line with two values: light-dark(light, night). Every page is
+   light whatever the device says: the root's color-scheme is
+   light. The big screen also sets data-theme="day" on <html>. The light
+   values are Google's plain look: white, #202124 text, #5f6368 secondary text, #dadce0 rules. data-theme works on any element, so
+   the style page can show both themes side by side.
+   light-dark() needs Chrome 123, Safari 17.5 or Firefox 120. */
+:root {
+  color-scheme: light; /* every page the room sees is light; data-theme="night" still gives night */
+
+  /* Ground and ink. Every text is one of the three inks. */
+  --bg: light-dark(#ffffff, #0d1320);
+  --surface: light-dark(#ffffff, #151c2c);
+  --surface-2: light-dark(#f1f3f4, #1d2639);
+  --line: light-dark(#dadce0, #2a3550);
+  --ink: light-dark(#202124, #e8ecf3);
+  --ink-2: light-dark(#5f6368, #a9b2c4);
+  --ink-3: light-dark(#5f6368, #8a94a8);
+
+  /* The four accents: Google's base colours. They are fills and lines (the route's legs,
+     markers, highlights, buttons), never the colour of text. Text on one of them as a
+     fill is --on-accent. */
+  --blue: #4285f4;
+  --red: #ea4335;
+  --yellow: #fbbc04;
+  --green: #34a853;
+  /* A busy stop: its dot on the map is ink, then --orange, then --red, at lines the referee
+     sends with /state (rush.go, busyLines). Google's orange; a fill, never text, as the four. */
+  --orange: #fa7b17;
+  --on-accent: #0b1220;
+  /* The action colour: a button, an on switch, a focus ring. Google blue by day (#1a73e8, 4.5:1
+     on white, with white text on it); the base blue by night, with dark text, as before. */
+  --action: light-dark(#1a73e8, #4285f4);
+  --on-action: light-dark(#ffffff, #0b1220);
+  /* The edge that lets a coloured line read on any ground: ink by day, the ground by night. */
+  --case: light-dark(#202124, #0d1320);
+
+  /* The drawn street grid, and the night values the big-screen map is styled with. */
+  --land: light-dark(#e9ecf1, #1a202c);
+  --street: light-dark(#ffffff, #343d4d);
+  --avenue: light-dark(#ffffff, #465168);
+  --water: light-dark(#cfe0f5, #0b1220);
+  --map-label: light-dark(#566074, #8a94a8);
+
+  /* The readout, code blocks and the token: a light grey panel by day (no dark
+     part on a light page), the dark panel by night. */
+  --panel: light-dark(#f1f3f4, #080b11);
+  --panel-2: light-dark(#ffffff, #161c2a);
+  --panel-line: light-dark(#dadce0, #252d3d);
+  --panel-ink: light-dark(#202124, #f2f4f8);
+  --panel-ink-2: light-dark(#5f6368, #a4adbf);
+  /* A part of a prompt the reader fills in: yellow and bracketed; green once the guide has filled it. Text on both is --ink. */
+  --ph: light-dark(#fde68a, #5c4a00);
+  --ph-done: light-dark(#cdeed6, #14402a);
+  /* The ground of a QR code: white in any theme, so a phone reads the dark modules. */
+  --paper: #ffffff;
+  /* The big screen's stage: white cards with a soft shadow on a
+     light grey ground, under a thin stripe of the four accents. The shadow is ink at low alpha. */
+  --stage: light-dark(#f4f5f7, #0d1320);
+  --shadow-card: 0 4px 16px -2px rgb(32 33 36 / 0.08), 0 1px 4px 0 rgb(32 33 36 / 0.05);
+  --shadow-action: 0 4px 12px 0 rgb(26 115 232 / 0.28);
+
+  /* Type: one family, Roboto, in three weights (400, 500, 700), and Roboto Mono at 400 for
+     code only. Headings and body share the family; hierarchy comes from size and weight.
+     One scale of seven sizes. */
+  --font-display: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-1: 0.75rem;   /* 12: labels, times, tags */
+  --t-2: 0.875rem;  /* 14: secondary text, code */
+  --t-3: 1rem;      /* 16: body */
+  --t-4: 1.25rem;   /* 20: lede, row titles */
+  --t-5: 1.875rem;  /* 30: section heads, figures */
+  --t-6: 2.5rem;    /* 40: page titles */
+  --t-7: 4rem;      /* 64: the home headline */
+  --lh-tight: 1.05;
+  --lh-head: 1.2;
+  --lh-snug: 1.45;
+  --lh-body: 1.6;
+
+  /* Space: one scale of eight steps. Every margin, padding and gap is one of these. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+
+  /* Corners and strokes. */
+  --r-1: 4px;
+  --r-2: 10px;
+  --r-3: 20px;   /* a card on the big screen's stage */
+  --r-round: 999px;
+  --b-1: 1px;
+  --b-2: 2px;
+  --b-3: 3px;
+
+  /* Sizes of the parts. */
+  --stop: 34px;        /* a stop on the route */
+  --stop-s: 30px;      /* a stop in the top bar */
+  --route: 8px;        /* the route line */
+  --route-s: 6px;      /* the route line in the top bar */
+  --dot: 10px;         /* a state marker */
+  --stripe: 6px;       /* the four-colour stripe along the big screen's top */
+  --content: 760px;    /* the text column */
+  --measure: 32em;     /* the longest line of running text: about 74 characters of Roboto at any size */
+  --rail: 320px;       /* the car readout beside it */
+  --page: 1216px;      /* the widest a page grows */
+  --side: clamp(380px, 28vw, 600px);          /* the big screen's board */
+  --screen-type: clamp(16px, 0.95vw, 22px);   /* the big screen's root size: the scale grows with the screen */
+  --intro-type: clamp(12px, min(0.95vw, 1.69vh), 22px); /* the intro's root size: width and height, so one layout fits any projector (18.24 px at 1920 x 1080) */
+  --when: 88px;        /* the time column of the agenda */
+  --art: 520px;        /* the drawn street grid on the home page */
+  --key: 120px;        /* a line sample in the three rules */
+}
+
+/* A fixed theme for one surface or one part of a page. */
+[data-theme="night"] { color-scheme: dark; }
+[data-theme="day"] { color-scheme: light; }

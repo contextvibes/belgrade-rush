@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Join the game</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/join/join.css">
+<link rel="stylesheet" href="/join/ask.css">
+</head>
+<body>
+<main class="join" id="main">
+  <p class="eyebrow" id="game">Join</p>
+  <!-- The countdown to lunch (/clock.js): one read at load, then the card's reads carry it. -->
+  <p class="eyebrow" id="lunch" role="timer" data-lunch hidden></p>
+  <h1>Get a taxi</h1>
+
+  <!-- A laptop chooses first: this page is the phone's way in, and a
+       laptop that lands here picks one of three ways before any form shows. join.js shows it on a
+       mouse and no touch screen, at more than a phone's width; a phone never sees it. The choice is
+       kept in this browser, and "Choose again" brings the three back. -->
+  <section id="gate" aria-labelledby="gate-head" hidden>
+    <p class="lede" id="gate-head">This is the phone's way in, and you are on a laptop. How do you want to play?</p>
+    <div class="ways">
+      <button class="way" type="button" id="way-hosted">
+        <b>Drive a hosted taxi from this laptop</b>
+        <small>The game names your taxi and drives it for you. You pick how it drives and watch it on a dashboard here.</small>
+      </button>
+      <a class="way" id="way-own" href="/workshop/">
+        <b>Deploy my own car on Cloud Run</b>
+        <small>The guide takes you through it: your own taxi, at your own address, with its own dashboard.</small>
+      </a>
+      <button class="way" type="button" id="way-phone">
+        <b>I meant to use my phone</b>
+        <small>Scan a code with your phone and join there. Nothing joins from this laptop.</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- The phone's way, from a laptop: a QR code of this page with the room's code in it, drawn here
+       by /qr.js, the big screen's own (no other host). It joins nothing. -->
+  <section id="by-phone" hidden>
+    <p class="lede">Scan this with your phone's camera. It opens this page on your phone, with the room's code filled in.</p>
+    <div class="code-box">
+      <svg id="join-qr" role="img" aria-label="QR code of the join page"><rect class="q-ground" width="100%" height="100%"/><path class="q-dark"/></svg>
+    </div>
+    <p class="hint" id="join-link"></p>
+    <div id="by-phone-code" hidden>
+      <label for="phone-code">Join code</label>
+      <input id="phone-code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="hint">Type the code from the big screen, and the QR code carries it.</p>
+    </div>
+    <button class="quiet link" type="button" data-back>Choose again</button>
+  </section>
+
+  <!-- The own car's way, kept: the guide, and the way back. -->
+  <section id="by-own" hidden>
+    <p class="lede">You chose to deploy your own car on Cloud Run.</p>
+    <a class="btn" href="/workshop/">Follow the guide</a>
+    <div><button class="quiet link" type="button" data-back>Choose again</button></div>
+  </section>
+
+  <!-- Before joining: the room's code and a name. -->
+  <section id="enter">
+    <!-- The phone's way in: a laptop that lands here is told so, and
+         sent to the guide, the laptop's way in. join.js shows it on a mouse and no touch screen. -->
+    <div class="note info" id="on-laptop" hidden>
+      <strong>On a laptop?</strong>
+      <p>This page is the phone's way in: a hosted taxi in a minute. On a laptop you deploy your own taxi on Cloud Run: <a href="/workshop/">follow the guide</a>.</p>
+    </div>
+    <p class="lede">Enter the code from the screen. The game gives your taxi a name and drives it for you. You need nothing else.</p>
+    <form id="form" novalidate>
+      <label for="code">Join code</label>
+      <input id="code" name="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+
+      <label for="name">Your taxi's name</label>
+      <div class="pick">
+        <output id="name" for="reroll" aria-live="polite">...</output>
+        <button class="quiet" type="button" id="reroll">Another name</button>
+      </div>
+      <p class="hint">It shows on the big screen. Take another if you like it better.</p>
+
+      <p class="hint" id="events" hidden>The game records your taxi's moves under its game name: its answer times, its fares and what it pays.</p>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="btn" type="submit" id="go">Get my taxi</button>
+    </form>
+    <button class="quiet link" type="button" id="choose-again" data-back hidden>Not what you meant? Choose again</button>
+  </section>
+
+  <!-- After joining: the name, kept in this browser (the dispatch holds the proof; nothing to copy). -->
+  <section id="taxi" hidden>
+    <p class="lede" id="taxi-lede">You are in. Your taxi is on the big screen.</p>
+    <!-- The next step: first, above the driving options. -->
+    <p class="next" id="next-step"><b>Next:</b> watch your taxi drive on the map.</p>
+    <div class="row">
+      <!-- A laptop's hosted taxi has a dashboard; a phone has the card above. -->
+      <a class="btn" id="dash-link" href="/join/dash.html" hidden>Open my dashboard</a>
+      <a class="btn" id="watch" href="/watch">Watch your taxi on the map</a>
+    </div>
+    <!-- A new game drops every taxi: this shows when the referee answers and does not list the one kept here. -->
+    <div id="gone" hidden>
+      <p class="msg" id="gone-msg" role="alert"></p>
+      <button class="btn" type="button" id="again">Get a new taxi</button>
+    </div>
+    <dl class="card">
+      <dt>Name</dt>
+      <dd id="taxi-name" class="big"></dd>
+    </dl>
+    <!-- The taxi's card: a hosted taxi's score and its place in its
+         class, from GET /card, about a hundred bytes a read; the laptop's way in has the rest. -->
+    <section class="card tally" id="tally" aria-label="Your taxi now" hidden>
+      <dl>
+        <div><dt>Place</dt><dd class="big" id="tally-place"></dd></div>
+        <div><dt id="tally-score-head">Score</dt><dd class="big" id="tally-score"></dd></div>
+      </dl>
+      <p class="hint"><a href="/workshop/" id="tally-laptop">Deploy on a laptop for the full dashboard</a></p>
+    </section>
+    <!-- How a hosted taxi drives: shown once the referee lists the taxi as hosted. -->
+    <!-- The Honk button: for a hosted taxi, above the picker, so it is in reach on a phone. -->
+    <div id="honk" class="honk" hidden></div>
+    <div id="drive" hidden></div>
+    <p class="msg" id="status" role="status"></p>
+    <!-- Ask the host: /join/ask.js fills it while this browser holds a taxi. -->
+    <div id="ask" hidden></div>
+    <button class="quiet link" type="button" id="dismiss">Dismiss my taxi</button>
+  </section>
+</main>
+<script src="/workshop/config.js"></script>
+<script src="/horn.js"></script>
+<script src="/join/hosted.js"></script>
+<script src="/clock.js" data-once></script>
+<script src="/join/join.js"></script>
+<script src="/join/ask.js"></script>
+</body>
+</html>

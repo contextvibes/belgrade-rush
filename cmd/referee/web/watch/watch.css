@@ -1,0 +1,194 @@
+/* The phone view: one column, a phone first, the map above the board. Every colour, type size,
+   space and size comes from /tokens.css; this file holds none of its own
+   (cmd/referee/site_test.go checks that). It follows the device's light or dark, as the guide
+   does. The rules: docs/style-guide.md. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: var(--t-3)/var(--lh-snug) var(--font-body); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: var(--b-3) solid var(--blue); outline-offset: var(--b-2); border-radius: var(--r-1); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: var(--b-1) solid var(--line); }
+.top h1 { font: 700 var(--t-4)/var(--lh-head) var(--font-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.live { flex: none; font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.live::before { content: ''; display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--s-2); border-radius: var(--r-round); background: var(--ink-3); }
+.live[data-state=ok]::before { background: var(--green); }
+.live[data-state=bad]::before { background: var(--red); }
+/* The countdown to lunch: the big screen's, large in the top bar. The host's buttons sit under the bar, in the host's browser only. */
+.session { flex: none; display: flex; align-items: baseline; gap: var(--s-2); }
+.session > span { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.session b { font: 700 var(--t-6)/var(--lh-head) var(--font-display); font-variant-numeric: tabular-nums; }
+.session b .lunch-to { font-size: var(--t-3); }
+.clock-host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: var(--b-1) solid var(--line); }
+.clock-said { color: var(--ink-2); font-size: var(--t-2); }
+
+main { max-width: var(--page); margin: 0 auto; padding: var(--s-4) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+
+.label, th, .figs dt { font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+
+.you { padding: var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-left: var(--s-1) solid var(--blue); border-radius: var(--r-2); }
+.big { font: 500 var(--t-5)/var(--lh-head) var(--font-body); overflow-wrap: anywhere; }
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); margin-top: var(--s-3); }
+.figs dd { font: 500 var(--t-4)/var(--lh-head) var(--font-body); font-variant-numeric: tabular-nums; }
+.state { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-2); }
+.state:empty { display: none; }
+.notes { list-style: none; margin-top: var(--s-2); font-size: var(--t-2); color: var(--ink-2); }
+.notes li + li { margin-top: var(--s-1); }
+.notes:empty { display: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-top: var(--s-3); }
+.row:not(:has(:not([hidden]))) { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--s-7); padding: var(--s-3) var(--s-5); border: 0; border-radius: var(--r-1);
+  background: var(--action); color: var(--on-action); font-size: var(--t-3); font-weight: 500; text-decoration: none; }
+.btn:hover { background: var(--ink); color: var(--bg); }
+.quiet { display: inline-flex; align-items: center; min-height: var(--s-7); font-size: var(--t-2); font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: var(--s-1); }
+.quiet:hover { color: var(--ink); }
+
+.mapbox { position: relative; height: 50vh; min-height: 280px; max-height: 560px; background: var(--land); border: var(--b-1) solid var(--line); border-radius: var(--r-2); overflow: hidden; }
+@supports (height: 1dvh) { .mapbox { height: 50dvh; } }
+#map, #err { position: absolute; inset: 0; }
+#err { display: flex; align-items: center; justify-content: center; padding: var(--s-5); text-align: center; background: var(--surface); color: var(--ink); font-size: var(--t-3); }
+#err[hidden] { display: none; }
+/* A rush (rush.go): the big screen's honk banner, at a phone's size, edged red as a red stop. */
+.rush { position: absolute; top: var(--s-3); left: 0; right: 0; z-index: 2; width: max-content; max-width: 90%; margin: 0 auto; padding: var(--s-2) var(--s-4);
+  background: var(--surface); color: var(--ink); border: var(--b-2) solid var(--red); border-radius: var(--r-2); font: 700 var(--t-4)/var(--lh-head) var(--font-display); text-align: center; }
+.rush[hidden] { display: none; }
+.nomap .rush { position: static; margin: var(--s-3) auto; }
+/* No map (no key, or Google's script did not load): a line says why, and the board moves up. */
+.mapbox.nomap { height: auto; min-height: 0; max-height: none; }
+.nomap #map { display: none; }
+.nomap #err { position: static; }
+#err::before { content: ''; flex: none; width: var(--dot); height: var(--dot); margin-right: var(--s-3); border-radius: var(--r-round); background: var(--red); }
+
+.board { background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-2); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th:nth-child(1) { width: 20%; } th:nth-child(3) { width: 22%; } th:nth-child(4) { width: 20%; }
+th { padding: var(--s-3) var(--s-2); text-align: right; background: var(--surface-2); }
+th:first-child, td:first-child { padding-left: var(--s-4); text-align: left; }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+th:last-child, td:last-child { padding-right: var(--s-4); }
+td { padding: var(--s-3) var(--s-2); text-align: right; border-top: var(--b-1) solid var(--line); font: 500 var(--t-3)/var(--lh-snug) var(--font-body); font-variant-numeric: tabular-nums; }
+td:nth-child(2) { font-weight: 700; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-width: 0; }
+.who .name { min-width: 0; overflow-wrap: anywhere; }
+.car { flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-round); }
+/* Room for a mark beside the name: the lock, the cost state. */
+.lock { flex: none; display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--green); }
+.lock svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+/* The over-the-ceiling mark: a shape, so it does not rest on its colour. */
+.over { flex: none; display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--red); }
+.over svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+/* The hosted mark: a shape, beside every hosted taxi. */
+.hmark { flex: none; display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--ink-2); }
+.hmark svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+/* The board's class, over its table. */
+.board .head { padding: var(--s-3) var(--s-4); }
+.badges { flex: none; display: inline-flex; align-items: center; gap: var(--s-1); }
+.badges:empty { display: none; }
+/* The rolling board: the total, on a line of its own under the name. */
+.total { flex: 0 0 100%; font: 500 var(--t-1)/var(--lh-snug) var(--font-body); color: var(--ink-2); }
+.rank { display: inline-grid; place-items: center; min-width: var(--stop-s); height: var(--stop-s); padding: 0 var(--s-1); border: var(--b-2) solid var(--ink); border-radius: var(--r-round); background: var(--surface); font-size: var(--t-2); }
+tr.top1 .rank { background: var(--yellow); color: var(--on-accent); border-color: var(--yellow); }
+/* Your row: a bar, a tint and the word "You", so it does not rest on colour. */
+tr.me td { background: var(--surface-2); }
+tr.me td:first-child { box-shadow: inset var(--s-1) 0 0 var(--blue); }
+.tag { flex: none; padding: 0 var(--s-2); border: var(--b-1) solid var(--ink); border-radius: var(--r-1); font: 500 var(--t-1)/var(--lh-body) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+tr.gap td { padding: var(--s-1) var(--s-4); color: var(--ink-3); text-align: center; font-size: var(--t-1); }
+.count { padding: var(--s-3) var(--s-4); border-top: var(--b-1) solid var(--line); color: var(--ink-2); font-size: var(--t-2); }
+.count:empty { display: none; }
+
+#foot { color: var(--ink-2); font-size: var(--t-2); line-height: var(--lh-snug); }
+#foot p + p { margin-top: var(--s-2); }
+#foot p:empty { display: none; }
+
+@media (min-width: 900px) {
+  main { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .you, #foot { grid-column: 1 / -1; }
+  .mapbox { grid-column: 1; grid-row: 2; height: 70vh; max-height: none; }
+  .board { grid-column: 2; grid-row: 2; }
+  .more { grid-column: 1 / -1; grid-row: 3; }
+}
+
+/* The strategy picker: four choices, each a name and one sentence; shared with /join (join.css). */
+.drive { margin: 0 0 var(--s-5); padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border: var(--b-1) solid var(--line); border-radius: var(--r-2); }
+.drive legend { padding: 0 var(--s-2); font: 500 var(--t-1)/var(--lh-snug) var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.drive label { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); align-items: baseline; margin: 0; padding: var(--s-2) 0; font: var(--t-3)/var(--lh-snug) var(--font-body); cursor: pointer; }
+.drive input { display: inline-block; width: var(--s-4); height: var(--s-4); margin: 0; padding: 0; border: 0; accent-color: var(--blue); }
+.drive b { font-weight: 700; }
+.drive small { grid-column: 2; font-size: var(--t-2); color: var(--ink-2); }
+.drive:disabled label { cursor: progress; }
+.drive { margin: var(--s-4) 0 0; }
+.drive .msg { margin-top: var(--s-2); font-size: var(--t-2); font-weight: 500; }
+.drive .msg:empty { display: none; }
+.drive .msg[data-state=bad] { padding-left: var(--s-3); border-left: var(--s-1) solid var(--red); }
+.drive .msg[data-state=ok] { padding-left: var(--s-3); border-left: var(--s-1) solid var(--green); }
+/* The Honk button: the width of the card, under the picker; shared with /join (join.css). */
+.honk { margin: var(--s-4) 0 0; }
+.honk .btn { width: 100%; }
+/* Honk and Ask a question side by side, the same size; the hints and messages take the full row. */
+.honk.has-ask { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.honk.has-ask > :not(.btn) { grid-column: 1 / -1; margin-top: 0; }
+.ask-panel { margin: var(--s-3) 0 0; }
+.ask-panel .ask { margin-bottom: var(--s-2); }
+.ask-panel .quiet { background: none; border: 0; padding: var(--s-3) 0; font: inherit; color: var(--ink); text-decoration: underline; min-height: 48px; cursor: pointer; }
+#ask-done { margin: var(--s-2) 0 0; padding-left: var(--s-3); border-left: var(--s-1) solid var(--green); font-size: var(--t-2); font-weight: 500; }
+.honk .btn:disabled { opacity: 0.6; cursor: progress; }
+.honk .horn { margin-top: var(--s-2); font-size: var(--t-2); color: var(--ink-2); }
+.honk .msg { margin-top: var(--s-2); font-size: var(--t-2); font-weight: 500; }
+.honk .msg:empty { display: none; }
+.honk .msg[data-state=bad] { padding-left: var(--s-3); border-left: var(--s-1) solid var(--red); }
+.honk .msg[data-state=ok] { padding-left: var(--s-3); border-left: var(--s-1) solid var(--green); }
+
+/* The strategy lab: what each choice did, under the picker. */
+.drive .room { grid-column: 2; font-size: var(--t-1); color: var(--ink-3); }
+.lab { margin-top: var(--s-4); }
+.lab .since { margin-top: var(--s-2); font-size: var(--t-2); }
+.lab .since:empty { display: none; }
+.lab table { margin-top: var(--s-2); table-layout: auto; }
+.lab th, .lab td { width: auto; padding: var(--s-2) var(--s-1); font-size: var(--t-2); text-align: right; }
+.lab th:first-child, .lab td:first-child { padding-left: 0; text-align: left; }
+.lab th:last-child, .lab td:last-child { padding-right: 0; }
+.lab td:nth-child(2) { font-weight: 500; text-align: right; }
+.lab td:first-child { font-weight: 700; }
+.lab td.early { color: var(--ink-2); font-weight: 400; }
+.lab tr.now td { background: var(--surface-2); }
+.lab .tag { display: inline-block; margin-left: var(--s-1); }
+.lab td.early { white-space: nowrap; }
+.lab code { font-family: var(--font-mono); white-space: nowrap; }
+.lab .hint { margin-top: var(--s-2); font-size: var(--t-1); color: var(--ink-2); }
+
+/* The trip card (watch.js trip): the leg's bar, its arrival, the delivery pop and the rush nudge. */
+.trip { margin-top: var(--s-2); }
+.leg { height: var(--s-2); background: var(--surface-2); border-radius: var(--r-round); overflow: hidden; }
+.leg i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: inherit; }
+.eta { margin-top: var(--s-1); font-size: var(--t-1); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pop { position: fixed; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom)); z-index: 20; transform: translateX(-50%); padding: var(--s-2) var(--s-5);
+  background: var(--green); color: var(--on-accent); font-size: var(--t-4); font-weight: 700; border-radius: var(--r-round);
+  border: var(--b-2) solid var(--surface); animation: pop 2.6s ease-out forwards; pointer-events: none;
+  white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.pop[hidden] { display: none; }
+/* The pop sits at the foot of the screen, clear of the title and the lunch countdown at the top. */
+@keyframes pop { 0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+  20% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+.nogrant { margin-top: var(--s-3); padding: var(--s-2) var(--s-3); border-left: var(--s-1) solid var(--orange); background: var(--surface-2); border-radius: var(--r-1); }
+.nogrant[hidden] { display: none; }
+.nogrant-head { font-weight: 700; font-size: var(--t-3); }
+.nogrant-how, .nogrant-tip { font-size: var(--t-1); color: var(--ink-2); margin-top: var(--s-1); }
+.nogrant pre { margin-top: var(--s-2); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-1); }
+.nogrant code { font-family: var(--font-mono); }
+.noread { flex: none; display: inline-block; width: var(--s-4); height: var(--s-4); margin-right: var(--s-2); vertical-align: -0.1em; color: var(--orange); }
+.noread svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.nudge { margin-top: var(--s-3); padding: var(--s-2) var(--s-3); border-left: var(--s-1) solid var(--orange); background: var(--surface-2); border-radius: var(--r-1); }
+.nudge[hidden] { display: none; }
+.nudge-head { font-weight: 700; font-size: var(--t-3); }
+.nudge-how, .nudge-tip { font-size: var(--t-1); color: var(--ink-2); margin-top: var(--s-1); }
+.nudge-how:empty, .nudge-tip:empty { display: none; }
+.follow { position: absolute; right: var(--s-3); bottom: var(--s-3); z-index: 2; min-height: var(--s-7); padding: var(--s-2) var(--s-4);
+  border: var(--b-1) solid var(--line); border-radius: var(--r-round); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-2); font-weight: 500; }
+.follow[aria-pressed="true"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.follow[hidden], .nomap .follow { display: none; }
+
+/* The parking note in the foot: one small line. */
+.park-note { margin-top: var(--s-2); font: 500 var(--t-2)/var(--lh-snug) var(--font-body); color: var(--ink-2); }
