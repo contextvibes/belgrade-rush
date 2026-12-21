@@ -210,8 +210,8 @@ PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> IMAGE=<the c
 CREDIT_URL=<the claim link> PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> IMAGE=<the car's address> infra/deploy-referee.sh   # step 1 shows the claim link
 ```
 
-`IMAGE` is what step 3 of the guide tells attendees to deploy. A deploy without it leaves that
-step showing its "not published yet" note, so give it on every deploy.
+`IMAGE` is the car the guide tells attendees to deploy. A deploy without it leaves the guide
+showing its "not published yet" note, so give it on every deploy.
 
 `PROJECT` is required by every script, which stops with a message when it is not set: no
 script has a default project. `BILLING` is the billing account `infra/bootstrap.sh` links and puts the budget alert on;
