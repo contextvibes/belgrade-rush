@@ -204,11 +204,14 @@ The referee runs on Cloud Run as exactly one instance with CPU always allocated
 
 ```sh
 PROJECT=my-project BILLING=000000-000000-000000 infra/bootstrap.sh   # once: project, keys, Firestore, service account, registry, secrets, budget alert
-PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> infra/deploy-referee.sh --dry-run   # print every step
-PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> infra/deploy-referee.sh             # build, push, deploy
-PROJECT=my-project infra/publish-car.sh --public                    # the stock car image attendees deploy
-CREDIT_URL=<the claim link> PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> infra/deploy-referee.sh   # step 1 shows the claim link
+PROJECT=my-project infra/publish-car.sh --public                    # the stock car image attendees deploy; prints its address last
+PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> IMAGE=<the car's address> infra/deploy-referee.sh --dry-run   # print every step
+PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> IMAGE=<the car's address> infra/deploy-referee.sh             # build, push, deploy
+CREDIT_URL=<the claim link> PROJECT=my-project GAME="Belgrade Rush" JOIN_CODE=<the room's code> IMAGE=<the car's address> infra/deploy-referee.sh   # step 1 shows the claim link
 ```
+
+`IMAGE` is what step 3 of the guide tells attendees to deploy. A deploy without it leaves that
+step showing its "not published yet" note, so give it on every deploy.
 
 `PROJECT` is required by every script, which stops with a message when it is not set: no
 script has a default project. `BILLING` is the billing account `infra/bootstrap.sh` links and puts the budget alert on;

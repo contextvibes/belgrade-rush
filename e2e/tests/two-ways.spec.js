@@ -66,7 +66,7 @@ test.describe('the big screen and the session clock', () => {
     await expect(page.locator('#session-clock')).toHaveText('45 h 45 min to lunch');
     await page.waitForTimeout(700);
     const ready = await read(page);
-    left = 300; // the host moves lunch, or Saturday comes; every screen reads it within a few seconds
+    left = 300; // the host moves lunch, or the event day comes; every screen reads it within a few seconds
     await expect(page.locator('#session-clock')).toHaveText('5 min to lunch', { timeout: 5000 });
     await page.waitForTimeout(700);
     const run = await read(page);
