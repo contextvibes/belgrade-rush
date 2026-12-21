@@ -78,7 +78,7 @@ func TestDeployWithoutTheNewValuesIsAsBefore(t *testing.T) {
 	}
 }
 
-// The README's recipe gives none of HOSTED, IMAGE and GUIDE_START, and steps 3 and 5 of the guide
+// A deploy may give none of HOSTED, IMAGE and GUIDE_START, and steps 3 and 5 of the guide
 // still show the account to grant: the referee's service account goes out on every deploy.
 func TestDeployAlwaysGivesTheRefereeAccount(t *testing.T) {
 	const sa = ",RUSH_REFEREE_SA=referee@my-rush-project.iam.gserviceaccount.com,"

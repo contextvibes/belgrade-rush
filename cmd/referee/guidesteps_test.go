@@ -66,13 +66,13 @@ var stepMentions = []struct{ file, text, id string }{
 	{"web/workshop/troubleshooting.html", "Run step %d's <code>CAR_URL</code>", "deploy"},
 	{"web/workshop/troubleshooting.html", "Run step %d's enable command", "setup"},
 	{"web/style/index.html", "Step %d of ", "join"},
-	{"../../README.md", "and step %d of the guide shows it as a", "credit"},
-	{"../../README.md", "step %d shows the claim link", "credit"},
-	{"../../README.md", "without it, step %d says the link", "credit"},
-	{"../../README.md", "the region step %d of the guide names", "setup"},
-	{"../../README.md", "the guide's step %d deploys", "deploy"},
-	{"../../README.md", "registered by step %d's commands", "join"},
-	{"../../README.md", "steps %d and %d tell attendees to grant", "deploy tune"},
+	{"../../docs/hosting.md", "and step %d of the guide shows it as a", "credit"},
+	{"../../docs/hosting.md", "step %d shows the claim link", "credit"},
+	{"../../docs/hosting.md", "without it, step %d says the link", "credit"},
+	{"../../docs/hosting.md", "the region step %d of the guide names", "setup"},
+	{"../../docs/hosting.md", "the guide's step %d deploys", "deploy"},
+	{"../../docs/hosting.md", "registered by step %d's commands", "join"},
+	{"../../docs/hosting.md", "steps %d and %d tell attendees to grant", "deploy tune"},
 	{"../../infra/deploy-referee.sh", "steps %d and %d of the guide show it", "deploy tune"},
 	{"../../infra/deploy-referee.sh", "# step %d shows the claim link", "credit"},
 	{"../../infra/deploy-referee.sh", "the region step %d of the guide tells", "setup"},
@@ -144,8 +144,8 @@ func TestStepNumbersAgreeWithPages(t *testing.T) {
 			}
 		}
 	}
-	// So do the tests that open a page, and the README. A path under docs/ stays as dated.
-	for _, f := range []string{"../../README.md", "../../e2e/tests/game.spec.js", "../../e2e/tests/names.spec.js", "../../e2e/tests/join.spec.js"} {
+	// So do the tests that open a page, the README and the docs that came out of it.
+	for _, f := range []string{"../../README.md", "../../docs/hosting.md", "../../docs/how-it-works.md", "../../e2e/tests/game.spec.js", "../../e2e/tests/names.spec.js", "../../e2e/tests/join.spec.js"} {
 		b, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)

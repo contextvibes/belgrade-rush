@@ -2,7 +2,7 @@ package main
 
 // The event log: with -events on, one JSON object a line on
 // stdout for each answer, delivery and running-cost charge, for a look in BigQuery after the
-// event. Off by default, and then nothing here runs. README.md § The event log has the schema.
+// event. Off by default, and then nothing here runs. docs/hosting.md § The event log has the schema.
 //
 // Cloud Run makes a structured entry of each line: "built-in agents parse single-line JSON
 // written to stdout or stderr into the jsonPayload field", and "time or timestamp [...] Sets the

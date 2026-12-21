@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The daily cap on Maps JavaScript map loads. The number and its reason are in README.md
+# The daily cap on Maps JavaScript map loads. The number and its reason are in docs/hosting.md
 # (Keys and costs). This lowers a quota on the project, so it changes nothing unless told to.
 #   PROJECT=my-project infra/set-maps-cap.sh            # read the quota and the cap now; print the command; change nothing
 #   PROJECT=my-project infra/set-maps-cap.sh --apply    # set the cap
@@ -10,7 +10,7 @@ set -euo pipefail
 
 PROJECT="${PROJECT:-}"
 [[ -n "$PROJECT" ]] || { echo "PROJECT is required: your GCP project id, e.g. PROJECT=my-project infra/set-maps-cap.sh" >&2; exit 1; }
-CAP="${CAP:-600}"                            # map loads a day, whole project (README.md)
+CAP="${CAP:-600}"                            # map loads a day, whole project (docs/hosting.md)
 SERVICE=maps-backend.googleapis.com
 QUOTA=BillableDefaultPerDayPerProject        # metric "Map loads", refreshes each day
 PREF=map-loads-per-day

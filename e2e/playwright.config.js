@@ -5,7 +5,7 @@
 // it after the run. With BASE_URL, nothing is started and the tests run against that
 // address: the live referee is read only unless SMOKE_JOIN=1 (tests/game.spec.js).
 //
-// Run it with ../e2e/run.sh, which README.md documents.
+// Run it with ../e2e/run.sh, which docs/hosting.md documents.
 const { defineConfig } = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -73,7 +73,7 @@
 # RUSH_STARTS and RUSH_LUNCH on the service; a deploy without one goes back to its default.
 # Each is checked here, before the build: a day that is not on the calendar or a clock time
 # past 23:59 stops the script, where the referee would refuse it only after the push.
-# EVENTS=1 is optional: the event log (cmd/referee/events.go, README.md § The event log), RUSH_EVENTS on the
+# EVENTS=1 is optional: the event log (cmd/referee/events.go, docs/hosting.md § The event log), RUSH_EVENTS on the
 # service. A deploy without EVENTS=1 switches it off.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -295,7 +295,7 @@ if [[ -n "$DOMAIN" ]]; then
 fi
 
 # 3. The public URLs into the browser key's referrers, through bootstrap.sh: the key is
-#    script-owned (README.md), and the script sets the whole list, so localhost, the
+#    script-owned (AGENTS.md), and the script sets the whole list, so localhost, the
 #    run.app URL and the custom URL are all named on every deploy.
 if [[ $DRY == 1 ]]; then
   URL="${URL:-https://$SERVICE-<project-number>.$REGION.run.app}"

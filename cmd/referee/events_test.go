@@ -119,7 +119,7 @@ func TestEventsOffIsAsBefore(t *testing.T) {
 	}
 }
 
-// On, each type is one JSON line with exactly the fields README.md documents.
+// On, each type is one JSON line with exactly the fields docs/hosting.md documents.
 func TestEventsSchema(t *testing.T) {
 	l := newEventLog("Test Rush", "belgrade", 64)
 	playEvents(t, l)
@@ -168,15 +168,15 @@ func TestEventsSchema(t *testing.T) {
 	}
 }
 
-// The README's tables name every field of every type, and no other.
+// The tables of docs/hosting.md name every field of every type, and no other.
 func TestEventsReadmeHasEveryField(t *testing.T) {
-	b, err := os.ReadFile("../../README.md")
+	b, err := os.ReadFile("../../docs/hosting.md")
 	if err != nil {
 		t.Fatal(err)
 	}
 	_, after, ok := strings.Cut(string(b), "## The event log")
 	if !ok {
-		t.Fatal("README.md has no section The event log")
+		t.Fatal("docs/hosting.md has no section The event log")
 	}
 	section, _, _ := strings.Cut(after, "\n## ")
 	var fields func(reflect.Type) []string
@@ -194,11 +194,11 @@ func TestEventsReadmeHasEveryField(t *testing.T) {
 	names := fields(reflect.TypeOf(event{}))
 	for _, n := range names {
 		if strings.Count(section, "\n| `"+n+"` |") != 1 {
-			t.Errorf("README.md § The event log has no one row for %q", n)
+			t.Errorf("docs/hosting.md § The event log has no one row for %q", n)
 		}
 	}
 	if rows := strings.Count(section, "\n| `"); rows != len(names) {
-		t.Errorf("README.md § The event log has %d rows for %d fields", rows, len(names))
+		t.Errorf("docs/hosting.md § The event log has %d rows for %d fields", rows, len(names))
 	}
 }
 

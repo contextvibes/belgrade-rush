@@ -1,7 +1,7 @@
 // How many map loads a page makes, against a local referee, with the
 // Maps script replaced by the e2e stand-in (e2e/tests/fakemaps.js): Google's script is never
 // fetched and no key is used. A map load, as the Maps cap counts it, is a new google.maps.Map on a
-// page (README.md, Keys and costs); this counts both the script fetches and the Map constructions.
+// page (docs/hosting.md, Keys and costs); this counts both the script fetches and the Map constructions.
 //
 //   node cmd/loadcheck/maps.js http://127.0.0.1:18080 [seconds a page stays open, default 120]
 //
